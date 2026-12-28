@@ -1,0 +1,2077 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#003A70">
+<title>Itajaí em Minutos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{
+  --ink:#25323a; --primary:#003a70; --primary-2:#0056a3; --accent:#f2b705; --accent-2:#d99b00;
+  --glass:rgba(255,255,255,.92); --glass-solid:#fff; --surface:#f6f7f7;
+  --border:#dce2e5; --border-strong:rgba(15,23,42,.14);
+  --text:#25323a; --muted:#66747b;
+  --foot:#D99B00; --bike:#2E9BD6; --car:#003A70; --ok:#16A34A; --off:#94A3B8;
+  --ciclo-exist:#059669; --ciclo-plan:#9333EA; --via-plan:#EA580C;
+  --page-top:#eef2f1; --page-bottom:#dfe6e6; --card-top:#fff; --card-bottom:#f5f8f8; --edge:#d7dee1;
+  --shadow-sm:0 2px 8px rgba(15,23,42,.06);
+  --shadow-md:0 10px 30px rgba(15,23,42,.12),0 2px 6px rgba(15,23,42,.05);
+  --studio-shadow:0 2px 3px #172c3a06,0 7px 20px #172c3a0b,0 1px 0 #fff inset;
+  --deep-shadow:0 1px 0 rgba(255,255,255,.95) inset,0 18px 35px rgba(26,41,51,.08),0 5px 12px rgba(26,41,51,.08);
+  --float-shadow:0 10px 22px rgba(23,44,58,.08),0 2px 6px rgba(23,44,58,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);background:linear-gradient(180deg,var(--page-top) 0%,#e9eeed 28%,var(--page-bottom) 100%);overflow:hidden}
+#app{position:relative;height:100vh;height:100dvh;width:100%;overflow:hidden;display:flex;flex-direction:column;padding:14px 16px 16px;gap:14px;background:radial-gradient(900px 420px at 50% -12%,rgba(255,255,255,.96) 0%,rgba(255,255,255,.55) 45%,rgba(255,255,255,0) 75%),radial-gradient(560px 220px at 52% 88%,rgba(161,177,184,.14) 0%,rgba(161,177,184,0) 72%)}
+.glass{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--border);box-shadow:var(--shadow-md)}
+.brand-pill,.actions-pill,.studio-card,.status-pill,#gpsFab,.map-heading,.leaflet-bottom.leaflet-right .leaflet-control-zoom{border-color:var(--edge)!important;box-shadow:var(--deep-shadow)!important}
+.brand-pill,.actions-pill,.studio-card,.map-heading,.status-pill,#gpsFab{background:linear-gradient(180deg,var(--card-top) 0%,var(--card-bottom) 100%)!important}
+
+#topbar{position:relative;display:flex;flex-wrap:nowrap;gap:16px;min-height:52px;flex:none;z-index:1150;justify-content:space-between;align-items:center}
+.brand-pill{display:flex;align-items:center;gap:10px;padding:8px 16px;border-radius:18px;flex:none;height:52px;position:relative;overflow:hidden}
+.brand-pill img{height:28px;max-width:140px;width:auto;display:block}
+.brand-div{width:1px;height:20px;background:var(--border-strong);flex:none}
+.wordmark{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:800;letter-spacing:-.01em;color:var(--primary);white-space:nowrap}
+.wordmark i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(242,183,5,.28)}
+.header-caption{flex:1;text-align:center;font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.03em}
+.header-caption span{color:#a9b5b9;margin:0 4px}
+.header-actions{display:flex;gap:8px;align-items:center}
+.cmd-div{width:1px;height:20px;background:var(--border-strong);flex:none;margin:0 2px}
+.cmd-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid #002f5c;background:linear-gradient(180deg,#0b4d88 0%,#003a70 100%);color:#fff;border-radius:14px;min-height:44px;padding:10px 15px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:0 8px 16px rgba(0,58,112,.22),inset 0 1px 0 rgba(255,255,255,.16);transition:background .15s}
+.cmd-btn:hover{background:#0056a3}
+.cmd-btn svg{width:17px;height:17px;flex:none}
+.cmd-btn.loading svg,#gpsFab.loading svg{animation:gpsSpin 1s linear infinite}
+.cmd-btn.loading,#gpsFab.loading{opacity:.75;cursor:wait}
+@keyframes gpsSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.actions-pill{display:flex;align-items:center;gap:4px;padding:5px;border-radius:16px;height:44px;flex:none}
+.seg{display:flex;align-items:center;gap:2px}
+.seg button{border:0;background:transparent;font:inherit;font-size:12.5px;font-weight:600;color:var(--muted);padding:8px 12px;border-radius:11px;cursor:pointer;transition:background .15s,color .15s}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.seg button.active{background:linear-gradient(180deg,#084782 0%,#003a70 100%);color:#fff;box-shadow:0 6px 10px rgba(0,58,112,.18),inset 0 1px 0 rgba(255,255,255,.18)}
+.seg button.playing{background:linear-gradient(180deg,#ffd24a 0%,#f2b705 100%);color:#2A1F00;box-shadow:0 6px 10px rgba(242,183,5,.18),inset 0 1px 0 rgba(255,255,255,.25)}
+.seg button:not(.active):not(.playing):not(:disabled):hover{background:rgba(15,23,42,.06);color:var(--text)}
+.btn-info{display:inline-flex;align-items:center;gap:6px;border:0;background:linear-gradient(180deg,#f6f9fb 0%,#eef3f6 100%);color:var(--primary);border-radius:12px;padding:8px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn-info:hover{background:#e2ecf4}
+.btn-info svg{width:14px;height:14px;flex:none}
+
+#workspace{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(238px,268px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:18px;min-height:0;flex:1;align-items:stretch}
+#mapwrap{position:relative;grid-column:2;grid-row:1;overflow:hidden;border-radius:28px;border:1px solid #ccd5d8;box-shadow:0 1px 0 rgba(255,255,255,.95) inset,0 24px 36px rgba(36,52,60,.12),0 45px 80px rgba(36,52,60,.08);isolation:isolate;background:linear-gradient(180deg,#eef3f1 0%,#dfe7e5 100%);min-height:0}
+#map{inset:12px;position:absolute;border-radius:22px;overflow:hidden;border:1px solid rgba(201,209,212,.95);background:#e2e7e5;cursor:crosshair}
+.leaflet-dragging .leaflet-grab{cursor:grabbing}
+.map-heading{position:absolute;left:28px;top:26px;z-index:1000;border:1px solid var(--border);border-radius:12px;padding:9px 12px;display:flex;gap:7px;align-items:center;font-size:10px;font-weight:700;letter-spacing:.09em;color:var(--muted);pointer-events:none}
+.map-heading-dot{height:7px;width:7px;border-radius:50%;background:#003a70}
+
+#panel{display:contents}
+.setup-col{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;padding:4px 1px 14px;align-content:start}
+.results-col{display:none;min-height:0}
+.mobile-tabs{display:none}
+.section-heading{display:flex;align-items:center;gap:8px;flex:none;padding:1px 3px 2px}
+.section-heading span{display:grid;place-items:center;width:24px;height:24px;background:linear-gradient(180deg,#eff3f4,#dce5e8);border-radius:7px;font-size:10px;font-weight:700;color:#54656e;box-shadow:inset 0 1px 0 #fff,0 4px 8px rgba(0,0,0,.05)}
+.section-heading h2{font-size:14px;line-height:1.3;margin:0;letter-spacing:-.01em;font-weight:750;color:#34444d}
+.studio-card{position:relative;border:1px solid var(--border);border-radius:18px;padding:14px 14px 13px;flex:none;min-width:0;overflow:hidden}
+.studio-card > *{position:relative;z-index:1}
+.sec{display:flex;flex-direction:column}
+.sec-label{font-size:10px;letter-spacing:.08em;font-weight:700;color:var(--muted);text-transform:uppercase;margin:0 0 8px}
+
+.timehead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.timehead label{font-size:12px;color:var(--muted);font-weight:600}
+.timehead output{font-size:30px;line-height:1;font-weight:800;color:var(--primary);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+input[type=range]{width:100%;margin:0;accent-color:var(--primary-2);cursor:pointer;height:24px}
+.ticks{position:relative;height:15px;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ticks span{position:absolute;top:0}
+.ticks span:nth-child(1){left:0}
+.ticks span:nth-child(2){left:40%;transform:translateX(-50%)}
+.ticks span:nth-child(3){right:0}
+#analysisActions{display:flex;gap:8px;margin-top:7px}
+#analysisActions button{min-height:30px;border-radius:12px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+#clearAnalysis{background:linear-gradient(180deg,#f4f7f8,#eaf0f2);border:1px solid #d8e0e4;color:#50636e;flex:1}
+#analysisActions button:disabled{opacity:.45;cursor:not-allowed}
+#analysisHint{font-size:10.5px;color:#6f7f86;line-height:1.4;margin:7px 0 0}
+#originWarn{display:none;font-size:11px;color:#92400E;background:#FEF3C7;border:1px solid #FDE68A;border-radius:9px;padding:7px 9px;margin-top:7px;line-height:1.45}
+
+details{border:0;padding:0;background:none}
+summary{font-size:12px;font-weight:700;cursor:pointer;list-style:none;color:var(--text);display:flex;align-items:center;gap:6px;min-height:25px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";color:var(--accent-2);font-size:12px}
+details[open] summary::before{content:"▾"}
+.adj{margin-top:8px}
+.adj label{display:block;font-size:11px;color:var(--text);margin:10px 0 3px;font-weight:600;font-variant-numeric:tabular-nums}
+
+.mode{display:grid;grid-template-columns:15px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:54px;padding:8px 9px;margin-bottom:6px;border:1px solid #e5e9eb;border-left:4px solid var(--c);border-radius:14px;background:linear-gradient(180deg,#fff 0%,#f7f9f9 100%);cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 3px 8px rgba(30,48,60,.04)}
+.mode:last-of-type{margin-bottom:0}
+.mode input{width:15px;height:15px;flex:none;margin:0;cursor:pointer;accent-color:var(--c)}
+.mode-icon{display:none;width:21px;height:21px;color:var(--c);flex:none}
+.mode .nm{flex:1;min-width:0}
+.mode .nm b{display:block;font-size:12px;font-weight:700;color:var(--text)}
+.mode .nm small{display:block;font-size:10.5px;color:var(--muted);margin-top:1px}
+.mode .val{font-size:11px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;max-width:85px;white-space:normal;line-height:1.25;color:var(--c)}
+.mode.foot{--c:var(--foot)} .mode.bike{--c:var(--bike)} .mode.car{--c:var(--car)}
+.mode.off{opacity:.55}
+.note{font-size:10.5px;color:#6f7f86;line-height:1.4;margin:8px 0 0}
+
+/* Cenários de planejamento */
+.scenario-box{margin-top:10px;padding-top:10px;border-top:1px solid #e4eaec;display:flex;flex-direction:column;gap:7px}
+.scenario-box .sec-label{margin:0!important}
+.scenario-field{display:flex;flex-direction:column;gap:4px}
+.scenario-field label{font-size:11px;font-weight:650;color:var(--text)}
+.scenario-field select{width:100%;border:1px solid #cfd9df;border-radius:9px;background:#fff;color:var(--primary);font:inherit;font-size:11.5px;font-weight:600;padding:6px 8px;min-height:32px;cursor:pointer}
+.scenario-check{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;color:var(--text);cursor:pointer;line-height:1.3}
+.scenario-check input{width:15px;height:15px;margin:0;flex:none;accent-color:var(--via-plan);cursor:pointer}
+.scenario-check.disabled{opacity:.55;cursor:not-allowed}
+.ciclo-legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:10px;color:var(--muted)}
+.ciclo-legend[hidden]{display:none}
+.ciclo-legend span{display:inline-flex;align-items:center;gap:5px}
+.ciclo-sw{width:15px;height:0;border-top:3px solid var(--ciclo-exist);display:inline-block}
+.ciclo-sw.plan{border-top:3px dashed var(--ciclo-plan)}
+.ciclo-sw.via{border-top:3px dashed var(--via-plan)}
+.compare-box{padding:8px 9px;background:#f4f8f7;border:1px solid #d5e3df;border-radius:10px;font-size:10.5px;line-height:1.45;color:var(--text);font-variant-numeric:tabular-nums}
+.compare-box[hidden]{display:none}
+.compare-box .c-title{font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.05em;color:var(--primary);margin-bottom:4px}
+.compare-box .c-row{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:2px 0;border-bottom:1px solid rgba(15,23,42,.06)}
+.compare-box .c-row:last-of-type{border-bottom:0}
+.compare-box .c-lbl{color:var(--muted)}
+.compare-box .c-val{font-weight:700;text-align:right;color:var(--primary)}
+.compare-box .c-gain{color:var(--ciclo-plan);font-weight:700}
+.compare-box.via-box .c-gain{color:var(--via-plan)}
+
+/* Status, controles do mapa e gaveta de destinos */
+.status-pill{position:absolute;bottom:60px;left:20px;z-index:1000;border-radius:14px;padding:8px 11px;display:flex;align-items:center;gap:6px;pointer-events:none;max-width:calc(100% - 90px);white-space:nowrap}
+.status-pill .st-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(242,183,5,.28)}
+.status-pill b{font-size:12px;font-weight:800;color:var(--primary);font-variant-numeric:tabular-nums}
+.status-pill #cardSub,.status-pill #bairroName{display:none!important}
+.status-pill .calc{display:none;font-size:10px;color:var(--accent-2);font-weight:700;padding-left:6px;border-left:1px solid var(--border-strong)}
+
+.leaflet-bottom.leaflet-right .leaflet-control-zoom{margin-right:22px;margin-bottom:28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:#fff}
+.leaflet-control-zoom a{background:transparent!important;color:var(--text)!important;border-bottom-color:var(--border)!important;width:36px!important;height:36px!important;line-height:36px!important}
+.leaflet-control-scale{margin-left:26px!important;margin-bottom:16px!important}
+.leaflet-control-attribution{font-size:9px!important;background:rgba(255,255,255,.76)!important;border-radius:10px 0 0 0;padding:2px 6px!important}
+#gpsFab{position:absolute;bottom:118px;right:22px;z-index:1001;width:38px;height:38px;border-radius:14px;color:var(--primary);display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid var(--border)}
+#gpsFab svg{width:18px;height:18px}
+.origin-pin{width:14px;height:14px;border-radius:50%;background:var(--accent);border:2px solid #fff;box-shadow:0 0 0 1.5px var(--primary),0 2px 5px #0003}
+.pp{min-width:210px;font-family:Inter,system-ui,sans-serif}
+.pp strong{display:block;font-size:14px;font-weight:700;color:var(--text);margin-bottom:2px}
+.pp .meta{font-size:11.5px;color:var(--muted);margin-bottom:8px;line-height:1.4}
+.pp table{border-collapse:collapse;width:100%;font-size:12.5px}
+.pp td{padding:3px 0;font-variant-numeric:tabular-nums}
+.pp td:last-child{text-align:right;font-weight:700}
+.pp .in{color:var(--ok)} .pp .out{color:var(--muted);font-weight:500}
+.pp .foot{font-size:11px;color:var(--muted);margin-top:7px}
+
+#destDrawerToggle{position:absolute;right:26px;top:26px;z-index:1002;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 12px;background:linear-gradient(180deg,#fff,#f2f6f8);border:1px solid #cbd9e1;border-radius:12px;box-shadow:0 6px 18px #17374c20;color:var(--primary);font:700 12px Inter,system-ui,sans-serif;cursor:pointer}
+#destDrawerToggle:hover{background:#e7eff5}
+#destDrawerToggle svg{width:17px;height:17px;flex:none}
+#destDrawer{position:absolute;right:0;top:0;bottom:0;z-index:1400;width:min(350px,calc(100% - 12px));min-height:0;display:flex;flex-direction:column;background:#f8fafb;border:1px solid #d4dfe5;border-radius:18px;box-shadow:-12px 0 35px #17374c24;transform:translateX(calc(100% + 40px));visibility:hidden;pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s linear .28s}
+#destDrawer.is-open{transform:translateX(0);visibility:visible;pointer-events:auto;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.drawer-head{display:flex;align-items:center;gap:8px;justify-content:space-between;flex:none;padding:14px 12px;border-bottom:1px solid #dce5ea;background:#fff;border-radius:18px 18px 0 0}
+.drawer-head h2{font-size:12px;line-height:1.4;color:var(--primary);margin:0;font-weight:750;letter-spacing:.035em}
+#destDrawerClose{display:grid;place-items:center;width:34px;height:34px;flex:none;border:1px solid #dce5ea;border-radius:9px;background:#eef3f6;color:var(--primary);cursor:pointer}
+#destDrawerClose svg{width:18px;height:18px}
+.drawer-body{min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:12px}
+.destbox{padding:4px 8px;border:1px solid #e3e8ea;border-radius:11px;background:#fff}
+.destbox+.destbox{margin-top:5px}
+.dest-head{display:flex;align-items:center;gap:7px;min-height:33px}
+.dest-head input{width:15px;height:15px;margin:0;flex:none;accent-color:var(--ok);cursor:pointer}
+.dest-toggle{display:flex;align-items:center;gap:6px;flex:1;min-width:0;min-height:38px;text-align:left;border:0;background:none;color:var(--text);font:inherit;font-size:12px;font-weight:700;padding:5px 0;cursor:pointer}
+.dest-toggle .sw{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(15,23,42,.14)}
+.dest-toggle .dest-name{flex:1;min-width:0;overflow-wrap:anywhere}
+.dest-toggle .dest-count{flex:none;min-width:24px;text-align:center;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--primary);background:#e7eef2;border-radius:6px;padding:3px 5px;white-space:nowrap}
+.dest-chevron{flex:none;color:var(--muted);transition:transform .15s}
+.dest-toggle[aria-expanded=true] .dest-chevron{transform:rotate(180deg)}
+.dest-summary[hidden],.dest-list[hidden]{display:none!important}
+.dest-summary{display:flex;flex-direction:column;gap:3px;font-size:11px;margin-top:6px;padding:4px 2px}
+.dest-summary strong{font-size:12px;color:#304752;font-weight:750}
+.compact-kpis{display:flex;flex-wrap:wrap;gap:2px 7px;font-size:10px;color:var(--muted)}
+.compact-kpis span{display:inline-flex;align-items:center;gap:4px}
+.compact-kpis i{width:6px;height:6px;border-radius:50%;flex:none}
+.compact-kpis b{color:var(--text)}
+.dest-list{margin-top:8px;border-top:1px solid #e4eaec;max-height:260px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.dest-item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #e7edef;border-radius:10px;padding:10px 6px 10px 7px;color:var(--primary);font:inherit;cursor:pointer}
+.dest-item:last-child{border-bottom:0}
+.dest-item:hover,.dest-item:focus-visible{background:linear-gradient(180deg,#edf4f9,#e6eff7)}
+.dest-item-name{display:block;font-size:12px;font-weight:650;line-height:1.35;overflow-wrap:anywhere}
+.dest-item-time{display:block;font-size:10px;color:var(--muted);margin-top:3px;line-height:1.4}
+.dest-empty{font-size:11px;color:var(--muted);margin:7px 3px}
+#layerWarning:not(:empty){margin-top:10px;background:#FFF5D9;padding:9px;border-radius:9px;color:#795000;font-size:10.5px;line-height:1.45}
+
+/* Radar */
+.radar-card[hidden],.radar-chart[hidden],#radarBody[hidden]{display:none!important}
+.radar-card{padding:14px!important;isolation:isolate}
+.radar-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.radar-head .sec-label{margin:0!important;flex:1;line-height:1.3;letter-spacing:.07em}
+.radar-head svg{order:1;width:18px;height:18px;color:var(--primary);flex:none}
+.radar-collapse{order:2;flex:none;width:29px;height:29px;border:1px solid #dce4e7;border-radius:8px;background:#f2f6f7;color:var(--primary);font:600 18px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.radar-context{font-size:12px;color:var(--muted);line-height:1.4;margin:5px 0 9px;overflow-wrap:anywhere}
+.radar-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:9px 0 0;font-size:11px;color:var(--muted)}
+.radar-tools label{display:flex;align-items:center;gap:5px;flex:1;min-width:125px;font-weight:650}
+.radar-tools select{min-width:0;flex:1;max-width:125px;border:1px solid #d4dfe5;border-radius:7px;background:#fff;color:var(--primary);font:inherit;padding:5px 4px;min-height:32px}
+.radar-zoom{display:flex;align-items:center;gap:3px;margin-left:auto}
+.radar-zoom button{border:1px solid #d4dfe5;border-radius:7px;background:#f1f5f7;color:var(--primary);font:700 16px Inter,system-ui,sans-serif;min-width:31px;min-height:32px;cursor:pointer}
+.radar-zoom button:disabled{opacity:.35;cursor:default}
+#radarZoomReset{font-size:11px;padding:0 7px}
+#radarZoomLevel{min-width:30px;text-align:center;font-weight:750;color:var(--primary);font-variant-numeric:tabular-nums}
+#radarScaleNote{margin:4px 0 0;font-size:10px;color:#526774;line-height:1.35}
+.radar-chart{display:block;width:100%;height:auto;overflow:visible;margin:2px auto 0}
+.radar-chart text{font-family:Inter,system-ui,sans-serif;fill:#51616d;font-size:12px;font-weight:600}
+.radar-chart .radar-tick{fill:#64748b;font-size:10px;font-weight:500;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.radar-chart .radar-axis-missing{fill:#94a3b8;font-style:italic}
+.radar-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 11px;margin:0 0 7px;font-size:11px;color:var(--text)}
+.radar-legend span{display:inline-flex;gap:4px;align-items:center}
+.radar-legend i{width:8px;height:8px;border-radius:3px;flex:none}
+.radar-caption{font-size:10px;line-height:1.4;color:var(--muted);margin:5px 0 0}
+.radar-panels{display:grid;grid-template-columns:1fr;gap:10px;margin-top:4px}
+.radar-panel{padding:10px 10px 8px;border:1px solid #dce4e7;border-radius:12px;background:linear-gradient(180deg,#fafcfd 0%,#f3f7f8 100%)}
+.radar-panel[hidden]{display:none!important}
+.radar-panel-title{margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--primary)}
+.radar-group-row th{background:#eef3f5;color:var(--primary)!important;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.radar-card details{border-top:1px solid #dce4e7;margin-top:8px;padding-top:3px}
+.radar-card summary{font-size:11px;min-height:29px;color:var(--primary)}
+.radar-table-wrap{overflow:auto;max-width:100%}
+.radar-table{width:100%;border-collapse:collapse;font-size:10px;font-variant-numeric:tabular-nums;line-height:1.35}
+.radar-table th,.radar-table td{padding:6px 3px;text-align:right;border-bottom:1px solid #e2e8ec;vertical-align:top;min-width:65px}
+.radar-table th:first-child,.radar-table td:first-child{text-align:left;min-width:0}
+.radar-table thead th{color:var(--muted);font-weight:600}
+.radar-table tbody th{font-weight:600;color:var(--text)}
+.radar-table td small{display:block;font-size:10px;color:var(--muted);line-height:1.35;margin-top:3px}
+.radar-table td strong{color:var(--primary)}
+.radar-table td .ipu-met{color:#15803d}
+.radar-table tfoot th,.radar-table tfoot td{font-weight:650;background:#eef3f5}
+
+/* Loader e Modal */
+.overlay{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:20px}
+#loader{background:rgba(248,250,252,.96);backdrop-filter:blur(8px)}
+.lbox{width:min(460px,100%);text-align:center;background:#fff;border:1px solid var(--border);border-radius:22px;padding:28px 26px;box-shadow:var(--shadow-md)}
+.loader-logo{height:34px;width:auto;display:block;margin:0 auto 14px}
+.lbox h3{margin:0 0 6px;font-size:21px;font-weight:800;color:var(--primary)}
+.lbox p{margin:0 0 16px;font-size:13.5px;color:var(--muted);line-height:1.5}
+.bar{height:7px;border-radius:99px;background:#E2E8F0;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--primary-2),var(--accent));transition:width .25s}
+#lstatus{margin-top:12px;font-size:12.5px;color:var(--text);min-height:18px;font-variant-numeric:tabular-nums}
+#fallback{display:none;text-align:left;margin-top:8px;max-height:68dvh;overflow-y:auto}
+#fallback .warn{background:#FEF3C7;border:1px solid #FDE68A;color:#78350F;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.5;margin-bottom:14px}
+#fallback label.f{display:block;font-size:12.5px;font-weight:600;margin:12px 0 5px}
+#fallback .st{font-size:11.5px;color:var(--muted);margin-top:4px}
+#fallback .st.err{color:#B91C1C;font-weight:600}
+#fallback input[type=file]{width:100%;font:inherit;font-size:12px;padding:8px;border:1px dashed var(--off);border-radius:10px;background:var(--surface)}
+.row{display:flex;gap:10px;margin-top:16px}
+.pbtn{flex:1;border:0;border-radius:12px;padding:11px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;background:var(--primary);color:#fff}
+.pbtn.sec{background:#fff;color:var(--primary);border:1px solid var(--border-strong)}
+.pbtn:disabled{opacity:.45;cursor:not-allowed}
+
+#modal{display:none;background:rgba(15,23,42,.52);backdrop-filter:blur(4px)}
+.mbox{background:#fff;border-radius:20px;width:min(720px,100%);max-height:88dvh;overflow-y:auto;padding:26px 28px;box-shadow:0 24px 64px rgba(15,23,42,.32);position:relative}
+.mbox h3{margin:0 0 4px;font-size:20px;font-weight:800;color:var(--primary)}
+.mbox h4{margin:18px 0 6px;font-size:14px;font-weight:700;color:var(--text)}
+.mbox p,.mbox li{font-size:13.5px;line-height:1.6;color:#334155;margin:0 0 8px}
+.mbox ul{padding-left:20px;margin:0 0 8px}
+.mbox .close{position:absolute;top:14px;right:16px;border:0;background:var(--surface);width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;color:var(--text)}
+.mbox .info{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 13px;font-size:12.5px;line-height:1.6}
+.tabs{display:flex;gap:4px;margin:14px 0 6px;border-bottom:1px solid var(--border);overflow-x:auto;white-space:nowrap}
+.tab{border:0;background:none;padding:10px 12px;font:inherit;font-size:13px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer;margin-bottom:-1px}
+.tab.active{color:var(--primary);border-bottom-color:var(--accent)}
+.pane{display:none}.pane.active{display:block}
+.mbox a{color:var(--primary-2);word-break:break-all}
+.refs li{margin-bottom:12px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #0056A3;outline-offset:3px}
+
+@media(max-width:1150px){.header-caption{display:none}#workspace{grid-template-columns:230px minmax(0,1fr);gap:12px}#app{padding:10px;gap:10px}}
+@media(max-width:900px){
+  #app{padding:8px;gap:8px}#topbar{gap:7px;min-height:0;flex-wrap:wrap}
+  .brand-pill{height:42px;padding:5px 10px}.brand-pill img{height:22px}.brand-pill .wordmark{font-size:12px}
+  .header-actions{flex:1 1 auto;justify-content:flex-end;gap:5px}
+  .cmd-btn{min-height:38px;padding:8px 11px}.actions-pill{height:38px}.seg button{padding:7px 8px;font-size:11px}.btn-info{padding:7px 9px;font-size:11px}
+  #workspace{grid-template-columns:1fr;grid-template-rows:minmax(220px,1fr) minmax(0,auto);gap:8px}
+  #mapwrap{grid-column:1;grid-row:1;border-radius:20px}#map{inset:8px;border-radius:16px}
+  #panel{display:flex;grid-column:1;grid-row:2;position:relative;width:100%!important;max-height:min(44dvh,340px);min-height:0;flex-direction:column;overflow:hidden;border:1px solid var(--border);border-radius:15px;background:#f4f6f6;box-shadow:var(--studio-shadow)}
+  .mobile-tabs{display:flex;flex:none;gap:4px;background:#fff;padding:4px;border-bottom:1px solid var(--border)}
+  .mobile-tabs button{flex:1;min-height:32px;border:0;background:transparent;border-radius:8px;color:var(--muted);font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+  .mobile-tabs button[aria-selected=true]{background:#e7eef3;color:#003a70}
+  .setup-col,.results-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;overflow-y:auto;padding:8px;align-items:start;min-height:0}
+  .results-col{display:block}
+  .section-heading{display:none}
+  .setup-col .time-card{grid-column:1;grid-row:1}.setup-col .settings-card{grid-column:1;grid-row:2}.setup-col .mobility-card{grid-column:2;grid-row:1 / span 2}
+  #panel[data-tab=setup] .results-col,#panel[data-tab=results] .setup-col{display:none}
+  .results-col:has(#radarCard[hidden])::after{content:'Clique no mapa ou use o GPS para gerar o radar.';display:block;padding:14px;color:var(--muted);font-size:12px}
+  .mode{grid-template-columns:15px 21px minmax(0,1fr);gap:5px;min-height:42px}.mode-icon{display:block;grid-column:2;grid-row:1}.mode .nm{grid-column:3;grid-row:1}.mode .val{grid-column:3;grid-row:2;text-align:left;max-width:none}.mode input{grid-row:1 / span 2}
+  .map-heading{top:14px;left:14px;font-size:9px;padding:6px 8px}#destDrawerToggle{top:14px;right:14px;min-height:36px;padding:7px 10px}.status-pill{bottom:52px;left:14px}#gpsFab{bottom:108px;right:14px}
+}
+@media(max-width:600px){
+  #btnGps span{display:none}
+  .cmd-btn{padding:8px 10px}
+}
+
+/* Painel fixo de radares à direita, sem sobreposição ao mapa */
+@media(min-width:901px){
+  #workspace:has(> #radarCard:not([hidden])){grid-template-columns:minmax(190px,240px) minmax(0,1fr) minmax(310px,clamp(340px,33vw,620px));gap:12px}
+  #workspace:has(> #radarCard:not([hidden])) #mapwrap{grid-column:2}
+  #workspace>#radarCard{grid-column:3;grid-row:1;position:relative;align-self:stretch;min-width:0;min-height:0;width:100%;max-height:none;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;overscroll-behavior:contain;z-index:1}
+  #workspace>#radarCard .radar-chart{width:100%;height:auto;max-height:none;overflow:visible}
+  #workspace>#radarCard .radar-panel{padding:12px 8px 8px}
+  #workspace>#radarCard .radar-panels{gap:12px}
+  #workspace>#radarCard:has(#radarBody[hidden]){align-self:start}
+}
+@media(min-width:901px) and (max-width:1150px){
+  #workspace:has(> #radarCard:not([hidden])){grid-template-columns:205px minmax(0,1fr) minmax(300px,36vw);gap:8px}
+}
+
+/* Radares compactos: ambos visíveis sem rolagem no desktop. */
+@media(min-width:901px){
+  #workspace:has(> #radarCard:not([hidden])){grid-template-columns:minmax(190px,240px) minmax(0,1fr) clamp(300px,27vw,440px)}
+  #workspace>#radarCard{align-self:start;max-height:100%;overflow:visible;padding:9px!important;display:flex;flex-direction:column;gap:0}
+  #workspace>#radarCard[hidden]{display:none!important}
+  #radarBody{display:flex;flex-direction:column;min-height:0;gap:2px}
+  #workspace>#radarCard .radar-panels{gap:5px;min-height:0;flex:1;grid-template-rows:repeat(2,minmax(0,1fr))}
+  #workspace>#radarCard .radar-panel{padding:5px 4px;min-height:0;display:flex;flex-direction:column}
+  #workspace>#radarCard .radar-chart{width:100%;height:min(24dvh,240px);max-height:none;min-height:0;flex:1;overflow:visible}
+  #workspace>#radarCard .radar-panel-title{margin:0 3px 2px;font-size:10px}
+  #workspace>#radarCard .radar-legend{margin:0;font-size:10px;gap:3px 8px}
+  #workspace>#radarCard .radar-context{margin:2px 0 3px;font-size:11px}
+  #workspace>#radarCard .radar-tools{margin:2px 0 0;gap:4px}
+  #workspace>#radarCard .radar-tools select,#workspace>#radarCard .radar-zoom button{min-height:25px}
+  #workspace>#radarCard .radar-caption{font-size:10px;margin:2px 0;line-height:1.25}
+  #workspace>#radarCard details{margin-top:2px;padding-top:0;position:relative}
+  #workspace>#radarCard details[open] .radar-table-wrap{position:absolute;right:0;bottom:100%;width:min(510px,80vw);max-height:55dvh;overflow:auto;background:white;border:1px solid #dce4e7;border-radius:12px;padding:8px;box-shadow:0 8px 30px #20374533;z-index:5}
+  #workspace>#radarCard summary{min-height:23px}
+}
+@media(min-width:901px) and (max-height:700px){
+  #workspace>#radarCard .radar-chart{height:20dvh}
+  #workspace>#radarCard .radar-caption{font-size:9px}
+}
+
+/* Aproveitar toda a altura disponível, mantendo ambos os radares sem rolagem. */
+@media(min-width:901px){
+  #workspace>#radarCard:not(:has(#radarBody[hidden])){align-self:stretch;height:100%;max-height:100%;min-height:0;overflow:visible}
+  #workspace>#radarCard #radarBody{flex:1;min-height:0;display:flex;flex-direction:column}
+  #workspace>#radarCard .radar-panels{flex:1 1 0;min-height:0;grid-template-rows:repeat(2,minmax(0,1fr))}
+  #workspace>#radarCard .radar-panel{min-height:0}
+  #workspace>#radarCard .radar-chart{height:0;flex:1 1 0;min-height:0;max-height:none}
+  #workspace>#radarCard .radar-head,#workspace>#radarCard .radar-context,#workspace>#radarCard .radar-tools,#workspace>#radarCard #radarScaleNote,#workspace>#radarCard .radar-caption,#workspace>#radarCard details,#workspace>#radarCard .radar-panel-title,#workspace>#radarCard .radar-legend{flex-shrink:0}
+}
+@media(min-width:901px){#workspace>#radarCard .radar-panels:has(#radarPanelB[hidden]){grid-template-rows:minmax(0,1fr)}}
+.radar-axis-label{cursor:help;pointer-events:all}
+.radar-chart .radar-axis-label:hover,.radar-chart .radar-axis-label:focus{fill:#003a70;font-weight:800;outline:none;text-decoration:underline}
+#radarTooltip{position:fixed;z-index:3500;max-width:min(310px,calc(100vw - 24px));padding:10px 12px;border:1px solid #d4dfe5;border-radius:10px;background:#fff;color:#25323a;box-shadow:0 8px 24px #17374c26;font-size:12px;line-height:1.45;pointer-events:none;white-space:pre-line}
+#radarTooltip[hidden]{display:none}
+
+.pp-modern{min-width:220px;max-width:280px;max-height:55vh;overflow-y:auto;padding:2px 3px}
+.pp-modern>strong{font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+.pp-tag{display:inline-block;background:#edf3f8;color:#003a70;border-radius:6px;padding:3px 7px;font-size:10px;font-weight:700;margin:4px 0 8px}
+.pp-info{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #edf0f2;align-items:baseline}
+.pp-info b{color:#526774;font-weight:600;flex-shrink:0;max-width:45%}.pp-info span{text-align:right;overflow-wrap:anywhere;min-width:0;color:#25323a}
+.pp-details{border:1px solid #dce4e7;border-radius:8px;padding:4px 7px;margin:6px 0}.pp-details summary{font-size:11px;color:#003a70}.pp-about{padding:4px 0;font-size:11px;line-height:1.45}.pp-about b{display:block;margin-bottom:3px}
+.pp-section{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#526774;font-weight:750;border-top:1px solid #dce4e7;padding-top:8px;margin:7px 0 3px}.pp-modern td{padding:5px 0;border-bottom:1px solid #edf0f2}
+
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+
+/* Identidade visual institucional — interface de mobilidade */
+:root{--primary:#003a70;--primary-2:#0067b5;--text:#142b48;--muted:#536b82;--border:#d4e0eb;--edge:#d4e0eb;--card-top:#fff;--card-bottom:#fff;--deep-shadow:0 2px 6px #173a6010;--foot:#D99B00;--bike:#2E9BD6;--car:#003A70}
+html,body{background:#edf3f8}#app{padding:0;gap:0;background:#edf3f8}
+#topbar{background:linear-gradient(105deg,#002b5a,#004782);color:white;padding:10px 18px;min-height:72px;gap:14px;border-bottom:3px solid #f2b705}
+#topbar .brand-pill{background:none!important;border:0;box-shadow:none!important;padding:0;gap:13px;height:auto;overflow:visible}
+.brand-pill img{background:white;border-radius:7px;padding:6px;height:40px;max-width:150px}.brand-div{background:#ffffff55;height:42px}.wordmark{color:white;font-size:22px;letter-spacing:-.04em;gap:9px;flex-wrap:wrap}.wordmark i{width:11px;height:11px;box-shadow:0 0 0 3px #f2b70533}.brand-sub{display:block;font-size:10px;font-weight:500;letter-spacing:.02em;color:#d6e8fa;margin-top:3px}.header-caption{color:#d4e6f8;font-size:11px}.header-caption span{color:#f2b705}
+#topbar .cmd-btn{background:#ffffff15;border-color:#ffffff50;box-shadow:none;min-height:40px;border-radius:9px}#topbar .cmd-btn:hover{background:#ffffff30}#topbar .actions-pill{background:#fff!important;box-shadow:none!important;border:0;border-radius:10px;height:42px}.seg button{border-radius:7px}.btn-info{border-radius:7px}
+#workspace{padding:10px;gap:10px;grid-template-columns:260px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+#mapwrap{border-radius:13px;box-shadow:0 2px 8px #173a6012;border:1px solid #bdcfdf;background:#dce8ef}#map{inset:0;border:0;border-radius:12px;background:#e4edf3}
+.setup-col{gap:9px;padding:0 0 2px}.studio-card{border-radius:12px;padding:13px!important;background:white!important;box-shadow:0 2px 5px #173a6010!important}.sec-label{color:#003a70;font-size:11px;letter-spacing:.045em}.timehead{display:flex;flex-direction:column;align-items:center;gap:7px;margin-bottom:8px}.timehead label{align-self:flex-start;color:#003a70;font-size:13px;font-weight:750}.timehead output{font-size:34px;color:#003a70}.timehead label::before{content:'◷';margin-right:7px;font-size:17px}.ticks{font-size:10px}#clearAnalysis{background:#edf4fa;border-color:#ccdbe9;color:#003a70}#analysisHint{font-size:11px}summary{color:#003a70}.settings-card summary{font-size:12px}
+.mode{grid-template-columns:16px 22px minmax(0,1fr);gap:6px;min-height:54px;margin-bottom:6px;background:#f9fbfd;border:1px solid #d9e4ef;border-left:3px solid var(--c);border-radius:9px;box-shadow:none}.mode-icon{display:block;width:21px;height:21px;grid-column:2;grid-row:1 / span 2}.mode input{grid-column:1;grid-row:1 / span 2}.mode .nm{grid-column:3;grid-row:1}.mode .val{grid-column:3;grid-row:2;max-width:none;text-align:left;font-size:10px}.mode:not(.off){background:#f0f6fc}.mode .nm b{color:#003a70}.mode.off{opacity:.7;background:#fff}.scenario-field select{border-radius:7px}.scenario-box{margin-top:12px;padding-top:10px}.note{font-size:10px}
+#destDrawerToggle{top:12px;right:12px;border-radius:9px;background:#fff;box-shadow:0 2px 6px #173a6020}.status-pill{left:12px;bottom:44px;border-radius:9px;background:white!important}.leaflet-bottom.leaflet-right .leaflet-control-zoom{margin-right:12px;margin-bottom:22px;border-radius:9px}.leaflet-control-scale{margin-left:12px!important;margin-bottom:10px!important}
+.radar-head .sec-label{font-size:14px;letter-spacing:0;text-transform:none;color:#003a70}.radar-head svg{order:-1;width:20px;height:20px}.radar-collapse{border-radius:7px}.radar-panel{background:#fff;border-color:#d5e1ed;border-radius:10px;box-shadow:0 2px 4px #173a6009}.radar-panel-title{font-size:12px;color:#003a70;letter-spacing:0;text-transform:none}.radar-caption{background:#edf4fa;padding:6px 8px;border-radius:7px;color:#405970}.radar-chart text{fill:#203b59}.radar-chart .radar-tick{fill:#64748b}.radar-tools select{color:#003a70}.radar-legend{color:#304b68}
+#mapLegend{grid-column:1 / 3;grid-row:2;display:flex;align-items:center;gap:10px 17px;flex-wrap:wrap;border:1px solid #d4e0eb;background:#fff;border-radius:10px;padding:9px 12px;font-size:11px;color:#304b68;min-width:0}#mapLegend strong{color:#003a70}#mapLegend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}#mapLegend i{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--sw)}#mapLegend .line{width:20px;height:0;border-radius:0;border-top:3px solid var(--sw);background:none}#mapLegend .dashed{border-top-style:dashed}
+@media(min-width:901px){#workspace:has(> #radarCard:not([hidden])){grid-template-columns:clamp(200px,17vw,265px) minmax(0,1fr) clamp(310px,27vw,465px);gap:10px}#workspace>#radarCard{grid-row:1 / 3;background:#edf3f8!important;border:0;box-shadow:none!important;padding:0!important}#workspace>#radarCard:not(:has(#radarBody[hidden])){height:100%}#workspace>#radarCard .radar-head{padding:9px 10px;background:white;border:1px solid #d4e0eb;border-radius:10px}#workspace>#radarCard .radar-context{padding:3px 5px}#workspace>#radarCard .radar-tools{background:#fff;border:1px solid #d4e0eb;border-radius:8px;padding:5px 7px}#workspace>#radarCard .radar-panels{gap:8px}#workspace>#radarCard .radar-panel{padding:8px 5px}#workspace>#radarCard .radar-panel-title{font-size:12px;margin:0 5px 3px}#workspace>#radarCard details{background:white;border:1px solid #d4e0eb;border-radius:8px;padding:3px 8px}#workspace>#radarCard .radar-caption{font-size:10px}}
+@media(max-width:1150px){.wordmark{font-size:18px}.brand-sub{font-size:9px}#topbar{padding:9px 12px}}
+@media(max-width:900px){#app{padding:0;gap:0}#topbar{min-height:0;padding:7px 9px;gap:6px}.brand-pill img{height:31px}.wordmark{font-size:16px!important}.brand-sub{display:none}.brand-div{height:26px}#workspace{padding:7px;gap:7px;grid-template-columns:1fr;grid-template-rows:minmax(180px,1fr) minmax(0,auto)}#mapLegend{display:none}#mapwrap{grid-row:1;grid-column:1}#panel{grid-row:2}.studio-card{padding:9px!important}.timehead output{font-size:25px}.timehead label{font-size:12px}.mode{min-height:42px}.radar-card{background:white!important}}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand-pill glass">
+      <img src="https://itajai.sc.gov.br/assets/logo_horizontal_TextoAzulEscuro-Mcq5fD1X.svg" alt="Prefeitura de Itajaí" onerror="this.style.display='none';this.nextElementSibling.style.display='none'">
+      <span class="brand-div"></span>
+      <div class="wordmark"><i></i><div>Itajaí em Minutos<small class="brand-sub">Mobilidade urbana · Proximidade · Acesso a serviços</small></div></div>
+    </div>
+    <div class="header-caption">Inteligência territorial <span> / </span> Planejamento urbano</div>
+    <div class="header-actions">
+      <button class="cmd-btn" id="btnGps" type="button" title="Usar minha localização atual (GPS)" aria-label="Usar minha localização atual">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
+        <span>Minha localização</span>
+      </button>
+      <div class="actions-pill glass">
+        <div class="seg" id="seg">
+          <button type="button" id="v-mancha" class="active">Mancha</button>
+          <button type="button" id="v-ruas">Ruas</button>
+          <button type="button" id="v-anim">Animar</button>
+        </div>
+        <span class="cmd-div"></span>
+        <button class="btn-info" id="openModal" type="button" title="Dados e pressupostos">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span>Dados</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="workspace">
+    <main id="mapwrap">
+      <div id="map" aria-label="Mapa interativo de Itajaí"></div>
+
+      <button type="button" id="destDrawerToggle" aria-controls="destDrawer" aria-expanded="false" title="Abrir destinos na área de abrangência"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6M20 6h-3m3 6h-3m3 6h-3"/></svg><span>Destinos</span></button>
+      <div class="status-pill glass">
+        <span class="st-dot"></span>
+        <b id="cardTime">5 minutos</b>
+        <small id="cardSub" aria-hidden="true">Aguardando análise</small>
+        <small id="bairroName" class="status-bairro" aria-hidden="true" hidden></small>
+        <span class="calc" id="calc">Calculando…</span>
+      </div>
+
+      <section class="studio-card radar-card" id="radarCard" aria-labelledby="radarTitle" hidden>
+        <div class="radar-head"><p class="sec-label" id="radarTitle">Radar de proximidade</p><button type="button" id="radarCollapse" class="radar-collapse" aria-expanded="true" aria-controls="radarBody" title="Recolher radar" aria-label="Recolher radar">−</button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 2 21.5 9 18 20 6 20 2.5 9Z M12 7 17 11 15 16 9 16 7 11Z M12 2V12L21.5 9M12 12 18 20M12 12 6 20M12 12 2.5 9"/></svg></div>
+        <p id="radarContext" class="radar-context"></p>
+        <div id="radarBody">
+          <div class="radar-tools" role="group" aria-label="Foco e zoom do radar">
+            <label for="radarFocus">Foco <select id="radarFocus"><option value="all">Todos</option><option value="foot">A pé</option><option value="bike">Bicicleta</option><option value="car">Automóvel</option></select></label>
+            <div class="radar-zoom"><button type="button" id="radarZoomOut" title="Reduzir zoom" aria-label="Reduzir zoom">−</button><output id="radarZoomLevel" aria-live="polite">1×</output><button type="button" id="radarZoomIn" title="Ampliar escala do radar" aria-label="Ampliar escala do radar">+</button><button type="button" id="radarZoomReset" title="Restaurar escala original">Resetar</button></div>
+          </div>
+          <p id="radarScaleNote" role="status"></p>
+          <div class="radar-panels" id="radarPanels">
+            <section class="radar-panel" id="radarPanelA">
+              <p class="radar-panel-title" id="radarPanelTitleA">Grupo 1</p>
+              <svg id="radarChartA" class="radar-chart" viewBox="-35 -10 530 350" role="img" aria-label="Radar do primeiro grupo de categorias"></svg>
+              <div id="radarLegendA" class="radar-legend"></div>
+            </section>
+            <section class="radar-panel" id="radarPanelB">
+              <p class="radar-panel-title" id="radarPanelTitleB">Grupo 2</p>
+              <svg id="radarChartB" class="radar-chart" viewBox="-35 -10 530 350" role="img" aria-label="Radar do segundo grupo de categorias"></svg>
+              <div id="radarLegendB" class="radar-legend"></div>
+            </section>
+          </div>
+          <p id="radarCaption" class="radar-caption"></p>
+          <details><summary>Ver valores por categoria</summary><div class="radar-table-wrap"><table id="radarTable" class="radar-table"></table></div></details>
+        </div>
+      </section>
+    </main>
+
+    <aside id="panel" data-tab="setup" aria-label="Simulação e resultados">
+      <div class="mobile-tabs" role="tablist" aria-label="Painéis"><button data-panel-tab="setup" role="tab" aria-selected="true">Simulação</button><button data-panel-tab="results" role="tab" aria-selected="false">Radar</button></div>
+      <section class="setup-col" aria-label="Simulação">
+
+        <div class="studio-card time-card"><div class="sec">
+          <div class="timehead"><label for="time">Tempo de deslocamento</label><output id="timeOut">5 min</output></div>
+          <input type="range" id="time" min="5" max="30" step="1" value="5">
+          <div class="ticks"><span>5 min</span><span>15 min</span><span>30 min</span></div>
+          <div id="analysisActions"><button id="clearAnalysis" type="button" disabled>Limpar</button></div>
+          <p id="analysisHint" role="status">Clique no mapa ou use o GPS para analisar.</p>
+          <div id="originWarn" role="alert"></div>
+        </div></div>
+
+        <div class="studio-card settings-card"><details id="adjust">
+          <summary>Ajustar velocidades</summary>
+          <div class="adj">
+            <label for="sp-foot" id="l-foot"></label>
+            <input type="range" id="sp-foot" min="2" max="7" step="0.1" value="4.8">
+            <label for="sp-bike" id="l-bike"></label>
+            <input type="range" id="sp-bike" min="8" max="25" step="0.5" value="14.5">
+            <label for="sp-car" id="l-car"></label>
+            <input type="range" id="sp-car" min="20" max="60" step="1" value="40">
+          </div>
+        </details></div>
+
+        <div class="studio-card mobility-card"><div class="sec">
+          <p class="sec-label">Modos de transporte</p>
+          <label class="mode foot" id="row-foot">
+            <input type="checkbox" id="m-foot" checked>
+            <svg class="mode-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="m7 21 3-7 2-4 3 3 4 1M10 14l4 3 1 4M12 8l-4 2-2 4"/></svg>
+            <span class="nm"><b>A pé</b><small id="s-foot"></small></span><span class="val" id="v-foot">—</span>
+          </label>
+          <label class="mode bike" id="row-bike">
+            <input type="checkbox" id="m-bike" checked>
+            <svg class="mode-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17.5" r="4"/><circle cx="18.5" cy="17.5" r="4"/><path d="m5.5 17.5 5-9 4 9H5.5m9 0 4-9h-3M9 8.5h4"/></svg>
+            <span class="nm"><b>Bicicleta</b><small id="s-bike"></small></span><span class="val" id="v-bike">—</span>
+          </label>
+          <label class="mode car" id="row-car">
+            <input type="checkbox" id="m-car" checked>
+            <svg class="mode-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 11 2-5h10l2 5M3 11h18v7H3zM5 18v2m14-2v2M6 14h2m8 0h2"/></svg>
+            <span class="nm"><b>Automóvel</b><small id="s-car"></small></span><span class="val" id="v-car">—</span>
+          </label>
+          <p class="note">Os valores somam o comprimento das ruas alcançáveis.</p>
+
+          <div class="scenario-box">
+            <p class="sec-label">Cenários de planejamento</p>
+            <div class="scenario-field">
+              <label for="bikeScenario">Roteamento de bicicleta</label>
+              <select id="bikeScenario">
+                <option value="road">Rede viária geral</option>
+                <option value="ciclo-exist">Só ciclovias existentes</option>
+                <option value="ciclo-plan">Ciclovias existentes + planejadas</option>
+              </select>
+            </div>
+            <div class="ciclo-legend" id="cicloLegend" hidden>
+              <span><i class="ciclo-sw"></i>Ciclovia existente</span>
+              <span><i class="ciclo-sw plan"></i>Ciclovia planejada</span>
+            </div>
+            <label class="scenario-check disabled" id="roadsPlanLabel">
+              <input type="checkbox" id="incRoadsPlan" disabled>
+              <span id="roadsPlanText">Incluir vias planejadas (Nova Ligação)</span>
+            </label>
+            <div class="ciclo-legend" id="roadsPlanLegend" hidden>
+              <span><i class="ciclo-sw via"></i>Nova ligação (planejada)</span>
+            </div>
+            <div class="compare-box" id="cicloCompare" hidden></div>
+            <div class="compare-box via-box" id="roadsPlanCompare" hidden></div>
+          </div>
+        </div></div>
+      </section>
+      <section class="results-col" aria-label="Radar de proximidade"></section>
+    </aside>
+
+    <div id="mapLegend" aria-label="Legenda de mobilidade e destinos"><strong>Alcance por modo</strong><span><i class="line" style="--sw:#D99B00"></i>A pé</span><span><i class="line" style="--sw:#2E9BD6"></i>Bicicleta</span><span><i class="line dashed" style="--sw:#003A70"></i>Automóvel</span><strong>Destinos</strong><span><i style="--sw:#DC2626"></i>Saúde</span><span><i style="--sw:#7C3AED"></i>Educação</span><span><i style="--sw:#16A34A"></i>Praças</span><span><i style="--sw:#EA580C"></i>Esporte</span><span><i style="--sw:#0284C7"></i>Praias</span><span>Demais categorias: painel Destinos</span></div>
+    <aside id="destDrawer" aria-labelledby="destDrawerTitle" aria-hidden="true" inert>
+      <div class="drawer-head"><h2 id="destDrawerTitle">Destinos na área de abrangência</h2><button type="button" id="destDrawerClose" aria-label="Recolher destinos" title="Recolher destinos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button></div>
+      <div class="drawer-body">
+        <div id="destinationControls"></div>
+        <p class="note">Somente destinos dentro da mancha e alcançáveis por pelo menos um modo selecionado.</p>
+        <div id="layerWarning" role="status"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div id="loader" class="overlay">
+  <div class="lbox">
+    <img class="loader-logo" src="https://itajai.sc.gov.br/assets/logo_horizontal_TextoAzulEscuro-Mcq5fD1X.svg" alt="Prefeitura de Itajaí" onerror="this.style.display='none'">
+    <h3>Itajaí em Minutos</h3>
+    <p id="lmsg">Carregando os dados geográficos da Prefeitura de Itajaí…</p>
+    <div class="bar" id="lbar"><i id="lfill"></i></div>
+    <div id="lstatus">Iniciando…</div>
+    <div id="fallback">
+      <div class="warn" id="fbMsg"></div>
+      <label class="f" for="fileRoads">Sistema viário (GeoJSON)</label>
+      <input type="file" id="fileRoads" accept=".geojson,.json,application/json">
+      <div class="st" id="stRoads">Não carregado.</div>
+      <label class="f" for="fileRoadsPlan">Vias planejadas — Nova Ligação (GeoJSON, opcional)</label>
+      <input type="file" id="fileRoadsPlan" accept=".geojson,.json,application/json">
+      <div class="st" id="stRoadsPlan">Não carregado.</div>
+      <label class="f" for="fileCiclo">Rede cicloviária (GeoJSON, opcional)</label>
+      <input type="file" id="fileCiclo" accept=".geojson,.json,application/json">
+      <div class="st" id="stCiclo">Não carregado.</div>
+      <div id="destFiles"></div>
+      <label class="f" for="fileBairros">Bairros (GeoJSON WGS84, opcional)</label>
+      <input type="file" id="fileBairros" accept=".geojson,.json,application/json"><div class="st" id="stBairros"></div>
+      <div class="row">
+        <button class="pbtn sec" id="retry" type="button">Tentar a API novamente</button>
+        <button class="pbtn" id="startFiles" type="button" disabled>Iniciar com estes dados</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modal" class="overlay">
+  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+    <button class="close" id="closeModal" type="button" aria-label="Fechar">×</button>
+    <h3 id="mtitle">Dados e pressupostos</h3>
+    <div class="tabs" role="tablist">
+      <button class="tab active" type="button" data-tab="t1" role="tab">Pressupostos</button>
+      <button class="tab" type="button" data-tab="t2" role="tab">Projeto e metodologia</button>
+      <button class="tab" type="button" data-tab="t3" role="tab">Referências</button>
+    </div>
+    <section class="pane active" id="t1">
+      <p>Aplicação municipal de análise exploratória da acessibilidade urbana, fundamentada no conceito de Cidade de 15 Minutos (Moreno et al., 2021; Allam et al., 2022; Obel Award e Moreno, 2021). Os resultados representam cenários simulados e não tempos observados.</p>
+      <h4>Conectividade e buffer de 15,00 m</h4>
+      <p>Para mitigar desconexões topológicas de digitalização, o motor aplica um buffer de conectividade de 15,00 m tanto entre vértices próximos quanto entre extremidades de linhas e segmentos adjacentes (entroncamentos em T), preservando a separação entre trechos existentes e planejados.</p>
+      <h4>Rede cicloviária e cenários planejados</h4>
+      <p>A camada cicloviária utiliza o atributo <b>plan</b> para distinguir trechos implantados (<code>exixtentes</code> / <code>existentes</code>) das demais categorias (planejadas). O roteamento exclusivo por ciclovias permite medir o alcance e a conectividade da rede pronta e compará-los ao cenário com a implantação das ciclovias planejadas. As ciclovias são exibidas no mapa somente durante uma análise ativa.</p>
+      <h4>Sistema viário planejado (Nova Ligação)</h4>
+      <p>A camada de propostas de intervenção viária é filtrada pelo atributo <b>tipoint</b> (valores iniciados por <code>Nova Ligação</code>). Ao habilitar o cenário, os trechos projetados são incorporados ao grafo viário e exibidos no mapa apenas quando alcançáveis durante a análise, permitindo quantificar o ganho de alcance e de destinos atendidos.</p>
+      <h4>Fonte dos dados</h4>
+      <p>Fonte dos dados: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">colaboradores do OpenStreetMap (ODbL)</a>, consultados em 26/11/2026. Elaboração própria.</p>
+      <p>Praças, áreas de esporte e praias são consultadas nas camadas municipais do GeoItajaí. Os demais estabelecimentos são consultados na nova camada de dados do Google Maps.</p>
+      <h4>Estabelecimentos Google Maps</h4><p>As categorias adicionais são geradas automaticamente pelo campo <code>grupo</code> da camada google_maps_itajai_dados_view. Os registros sem valor são agrupados em “Sem categoria informada”. Saúde e educação são consideradas exclusivamente pelas camadas oficiais do Município (subcamadas 8 e 3 do patrimônio municipal); as categorias correspondentes do Google Maps são excluídas para evitar duplicidade. Praças, esporte e praias permanecem independentes; eventuais sobreposições entre fontes não são deduplicadas.</p>
+      <h4>Dados carregados</h4>
+      <div class="info" id="dataInfo">Aguardando dados…</div>
+    </section>
+    <section class="pane" id="t2">
+      <h4>Metodologia</h4>
+      <p>O cálculo utiliza o algoritmo de Dijkstra sobre o grafo da rede viária oficial (com buffer de conectividade de 15,00 m e distâncias via fórmula de Haversine), com isócronas suavizadas por Marching Squares (grade de 40,00 m) e Índice de Proximidade Urbana (IPU = 100 × min(1, T / t<sub>min</sub>)).</p>
+    </section>
+    <section class="pane" id="t3">
+      <h4>Referências</h4>
+      <ul class="refs">
+        <li>ALLAM, Z. et al. The 15-minute city offers a new framework for sustainability, liveability, and health. <i>The Lancet Planetary Health</i>, 2022.</li>
+        <li>MORENO, C. et al. Introducing the “15-Minute City”. <i>Smart Cities</i>, 2021.</li>
+        <li>WANG, H.; TSOI, K. H.; LOO, B. P. Y. An assessment framework for 15-minute Cities. <i>Transportation Research Part A</i>, 2025.</li>
+        <li>DIJKSTRA, E. W. A note on two problems in connexion with graphs. <i>Numerische Mathematik</i>, 1959.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script id="engine">
+/* ====================== MOTOR (sem DOM) ====================== */
+const Engine=(function(){
+'use strict';
+const R_EARTH=6371008.8, SNAP=2, BRIDGE_BUF=15;
+function haversine(lon1,lat1,lon2,lat2){
+  const r=Math.PI/180, dLat=(lat2-lat1)*r, dLon=(lon2-lon1)*r;
+  const a=Math.sin(dLat/2)**2+Math.cos(lat1*r)*Math.cos(lat2*r)*Math.sin(dLon/2)**2;
+  return 2*R_EARTH*Math.asin(Math.min(1,Math.sqrt(a)));
+}
+function strip(s){return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();}
+function interpretOneway(val,inverted){
+  if(val===null||val===undefined) return 0;
+  const s=strip(val); if(s===''||s==='null') return 0;
+  const yes=/^(sim|s|yes|y|true|1|verdadeiro)$/.test(s), no=/^(nao|n|no|false|0|falso)$/.test(s);
+  if(inverted){ if(yes) return 0; if(no) return 1; } else { if(yes) return 1; if(no) return 0; }
+  if(/dupl|bidir|ambos|dois|both|mao dupla/.test(s)) return 0;
+  if(/^tf$|inverso|contrari|reverso|oposto|^-1$|retorno/.test(s)) return -1;
+  if(/unic|^ft$|unidirec|um sentido|\bida\b|direto|oneway|one way/.test(s)) return 1;
+  return null;
+}
+function findOnewayKey(features){
+  const cand={}, lim=Math.min(features.length,3000);
+  for(let i=0;i<lim;i++){
+    const p=features[i]&&features[i].properties; if(!p) continue;
+    for(const k in p){
+      const sk=strip(k);
+      if(/oneway|one_way|sentido|^mao|mao_/.test(sk)){
+        const nonEmpty=(p[k]!==null&&p[k]!==undefined&&p[k]!=='')?1:0;
+        cand[k]=(cand[k]||0)+nonEmpty;
+      }
+    }
+  }
+  let best=null,bs=-1;
+  for(const k in cand){
+    const sk=strip(k), pr=/oneway|one_way/.test(sk)?3:/mao/.test(sk)?2:1, score=pr*1e6+cand[k];
+    if(cand[k]>0&&score>bs){bs=score;best=k;}
+  }
+  if(!best) return {key:null,inverted:false,values:[]};
+  const hist={}, lim2=Math.min(features.length,6000);
+  for(let i=0;i<lim2;i++){const p=features[i]&&features[i].properties; if(!p) continue; const v=String(p[best]); hist[v]=(hist[v]||0)+1;}
+  return {key:best,inverted:/dupla/.test(strip(best)),values:Object.entries(hist).sort((a,b)=>b[1]-a[1]).slice(0,8)};
+}
+const NOCAR_RE=/pedestre|escada|ciclovia|passarela|calcadao/;
+const NOCAR_KEY_RE=/tipo|classe|categoria|hierarquia|funcao|tipologia|type|highway|class|uso|nivel|especie|natureza/;
+
+/* buildGraph com buffer de conectividade de 15,00 m (vértice-vértice e extremidade-segmento) */
+function buildGraph(features, opts={}){
+  const lines=[];
+  const isPlannedFn=opts.isPlanned||(()=>0);
+  const bridgeBuf=opts.bridgeBuf??BRIDGE_BUF;
+  for(const f of features){
+    const g=f&&f.geometry; if(!g) continue; const props=f.properties||{};
+    const pl=isPlannedFn(props,f)?1:0;
+    const add=c=>{ if(c&&c.length>=2) lines.push({c,props,pl}); };
+    if(g.type==='LineString') add(g.coordinates);
+    else if(g.type==='MultiLineString') g.coordinates.forEach(add);
+  }
+  if(!lines.length) throw new Error('Nenhuma geometria de linha encontrada.');
+  let sx=0,sy=0,sc=0;
+  for(let i=0;i<Math.min(lines.length,200);i++){const p=lines[i].c[0]; sx+=p[0]; sy+=p[1]; sc++;}
+  const lon0=opts.lon0??(sx/sc), lat0=opts.lat0??(sy/sc);
+  if(!(Math.abs(lon0)<=180&&Math.abs(lat0)<=90)) throw new Error('As coordenadas não parecem estar em WGS84 (EPSG:4326).');
+  const mLat=111320, mLon=111320*Math.cos(lat0*Math.PI/180);
+  const stepLon=SNAP/mLon, stepLat=SNAP/mLat;
+  const ow=opts.ignoreOneway?{key:null,inverted:false,values:[]}:findOnewayKey(features);
+
+  const nodeMap=new Map(), nlon=[], nlat=[];
+  const getNode=(lon,lat)=>{
+    const k=(Math.round(lon/stepLon)+4000000)*16777216+(Math.round(lat/stepLat)+4000000);
+    let id=nodeMap.get(k);
+    if(id===undefined){id=nlon.length; nodeMap.set(k,id); nlon.push(lon); nlat.push(lat);}
+    return id;
+  };
+  const ea=[],eb=[],el=[],eow=[],enc=[],epl=[]; const edgeMap=new Map();
+  let unknown=0;
+  for(const {c,props,pl} of lines){
+    let o=0;
+    if(ow.key&&!pl){ const r=interpretOneway(props[ow.key],ow.inverted); if(r===null) unknown++; else o=r; }
+    let nc=0;
+    if(!opts.ignoreOneway&&!pl){
+      for(const k in props){
+        if(NOCAR_KEY_RE.test(strip(k))){const v=props[k]; if(typeof v==='string'&&NOCAR_RE.test(strip(v))){nc=1;break;}}
+      }
+    }
+    let prev=getNode(c[0][0],c[0][1]);
+    for(let i=1;i<c.length;i++){
+      const cur=getNode(c[i][0],c[i][1]);
+      if(cur===prev) continue;
+      const a=prev,b=cur; prev=cur;
+      const key=a<b?a*8388608+b:b*8388608+a;
+      const ex=edgeMap.get(key);
+      if(ex!==undefined){
+        const nOw=(ea[ex]===a)?o:-o;
+        if(nOw!==eow[ex]) eow[ex]=0;
+        enc[ex]=enc[ex]&nc;
+        epl[ex]=epl[ex]&pl;
+        continue;
+      }
+      edgeMap.set(key,ea.length);
+      ea.push(a); eb.push(b); eow.push(o); enc.push(nc); epl.push(pl);
+      el.push(haversine(nlon[a],nlat[a],nlon[b],nlat[b]));
+    }
+  }
+
+  const N=nlon.length, nx=new Float64Array(N), ny=new Float64Array(N);
+  for(let i=0;i<N;i++){nx[i]=(nlon[i]-lon0)*mLon; ny[i]=(nlat[i]-lat0)*mLat;}
+
+  /* Buffer de conectividade de 15,00 m */
+  let bridges=0;
+  if(bridgeBuf>0&&N>1){
+    const origE=ea.length;
+    const deg=new Int32Array(N), hasExist=new Uint8Array(N), hasCar=new Uint8Array(N);
+    for(let e=0;e<origE;e++){
+      const a=ea[e], b=eb[e];
+      deg[a]++; deg[b]++;
+      if(!epl[e]){ hasExist[a]=1; hasExist[b]=1; }
+      if(!enc[e]){ hasCar[a]=1; hasCar[b]=1; }
+    }
+    const addBridge=(a,b,len,nc,pl)=>{
+      const key=a<b?a*8388608+b:b*8388608+a;
+      const ex=edgeMap.get(key);
+      if(ex!==undefined){
+        if(len<el[ex]) el[ex]=len;
+        epl[ex]=epl[ex]&pl;
+        enc[ex]=enc[ex]&nc;
+        return;
+      }
+      edgeMap.set(key,ea.length);
+      ea.push(a); eb.push(b); el.push(len); eow.push(0); enc.push(nc); epl.push(pl);
+      bridges++;
+    };
+
+    /* 1) Vértice a vértice <= 15,00 m */
+    const nCells=new Map();
+    for(let i=0;i<N;i++){
+      const gx=Math.floor(nx[i]/bridgeBuf), gy=Math.floor(ny[i]/bridgeBuf);
+      const k=(gx+200000)*400009+(gy+200000);
+      const arr=nCells.get(k); if(arr) arr.push(i); else nCells.set(k,[i]);
+    }
+    for(let u=0;u<N;u++){
+      const gx=Math.floor(nx[u]/bridgeBuf), gy=Math.floor(ny[u]/bridgeBuf);
+      for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+        const arr=nCells.get((gx+dx+200000)*400009+(gy+dy+200000)); if(!arr) continue;
+        for(let k=0;k<arr.length;k++){
+          const v=arr[k]; if(v<=u) continue;
+          const d=Math.hypot(nx[u]-nx[v],ny[u]-ny[v]);
+          if(d<=bridgeBuf) addBridge(u,v,d,(hasCar[u]&&hasCar[v])?0:1,(hasExist[u]&&hasExist[v])?0:1);
+        }
+      }
+    }
+
+    /* 2) Extremidades (grau 1) a segmentos próximos <= 15,00 m (entroncamentos em T) */
+    const cs=30, eCells=new Map();
+    for(let e=0;e<origE;e++){
+      const a=ea[e], b=eb[e];
+      const minx=Math.floor((Math.min(nx[a],nx[b])-bridgeBuf)/cs), maxx=Math.floor((Math.max(nx[a],nx[b])+bridgeBuf)/cs);
+      const miny=Math.floor((Math.min(ny[a],ny[b])-bridgeBuf)/cs), maxy=Math.floor((Math.max(ny[a],ny[b])+bridgeBuf)/cs);
+      for(let gx=minx;gx<=maxx;gx++)for(let gy=miny;gy<=maxy;gy++){
+        const k=(gx+100000)*200003+(gy+100000);
+        const arr=eCells.get(k); if(arr) arr.push(e); else eCells.set(k,[e]);
+      }
+    }
+    for(let u=0;u<N;u++){
+      if(deg[u]!==1) continue;
+      const gx=Math.floor(nx[u]/cs), gy=Math.floor(ny[u]/cs);
+      const arr=eCells.get((gx+100000)*200003+(gy+100000)); if(!arr) continue;
+      const ux=nx[u], uy=ny[u];
+      for(let k=0;k<arr.length;k++){
+        const e=arr[k], a=ea[e], b=eb[e];
+        if(a===u||b===u) continue;
+        const abx=nx[b]-nx[a], aby=ny[b]-ny[a], l2=abx*abx+aby*aby;
+        if(l2<1e-6) continue;
+        const t=((ux-nx[a])*abx+(uy-ny[a])*aby)/l2;
+        if(t<=0||t>=1) continue;
+        const d=Math.hypot(ux-(nx[a]+t*abx),uy-(ny[a]+t*aby));
+        if(d<=bridgeBuf){
+          const nc=(hasCar[u]&&!enc[e])?0:1, pl=(hasExist[u]&&!epl[e])?0:1;
+          addBridge(u,a,d+t*el[e],nc,pl);
+          addBridge(u,b,d+(1-t)*el[e],nc,pl);
+        }
+      }
+    }
+  }
+
+  const E=ea.length;
+  const g={N,E,lon0,lat0,mLat,mLon,
+    nlon:Float64Array.from(nlon), nlat:Float64Array.from(nlat), nx, ny,
+    ea:Int32Array.from(ea), eb:Int32Array.from(eb), el:Float64Array.from(el),
+    ow:Int8Array.from(eow), nocar:Uint8Array.from(enc), planned:Uint8Array.from(epl)};
+  g.adjFoot=buildAdj(g,'foot',false);
+  g.adjFootPlan=buildAdj(g,'foot',true);
+  g.adjCar=buildAdj(g,'car',false);
+  g.adjCarPlan=buildAdj(g,'car',true);
+  let oneCount=0,noCarCount=0,totalExist=0,totalPlan=0;
+  for(let e=0;e<E;e++){
+    if(g.ow[e]!==0) oneCount++;
+    if(g.nocar[e]) noCarCount++;
+    if(g.planned[e]) totalPlan+=g.el[e]; else totalExist+=g.el[e];
+  }
+  g.info={lines:lines.length,N,E,bridges,oneKey:ow.key,oneValues:ow.values,oneCount,unknown,noCarCount,totalKm:totalExist/1000,plannedKm:totalPlan/1000};
+  return g;
+}
+function buildAdj(g,mode,includePlanned){
+  const N=g.N,E=g.E,deg=new Int32Array(N+1);
+  const okF=e=>(includePlanned||!g.planned[e])&&(mode==='foot'||(!g.nocar[e]&&g.ow[e]>=0));
+  const okB=e=>(includePlanned||!g.planned[e])&&(mode==='foot'||(!g.nocar[e]&&g.ow[e]<=0));
+  for(let e=0;e<E;e++){ if(okF(e))deg[g.ea[e]]++; if(okB(e))deg[g.eb[e]]++; }
+  const start=new Int32Array(N+1);
+  for(let i=0;i<N;i++) start[i+1]=start[i]+deg[i];
+  const fill=start.slice(0,N), to=new Int32Array(start[N]), edge=new Int32Array(start[N]);
+  for(let e=0;e<E;e++){
+    if(okF(e)){const p=fill[g.ea[e]]++; to[p]=g.eb[e]; edge[p]=e;}
+    if(okB(e)){const p=fill[g.eb[e]]++; to[p]=g.ea[e]; edge[p]=e;}
+  }
+  return {start,to,edge};
+}
+function project(g,lon,lat){return [(lon-g.lon0)*g.mLon,(lat-g.lat0)*g.mLat];}
+function unproject(g,x,y){return [g.lat0+y/g.mLat,g.lon0+x/g.mLon];}
+function buildIndex(g,filter){
+  const cs=150; let minx=Infinity,miny=Infinity;
+  for(let i=0;i<g.N;i++){ if(filter&&!filter(i)) continue; if(g.nx[i]<minx)minx=g.nx[i]; if(g.ny[i]<miny)miny=g.ny[i]; }
+  const cells=new Map(); let count=0;
+  for(let i=0;i<g.N;i++){
+    if(filter&&!filter(i)) continue;
+    const k=(Math.floor((g.nx[i]-minx)/cs)+100000)*200003+(Math.floor((g.ny[i]-miny)/cs)+100000);
+    const a=cells.get(k); if(a)a.push(i); else cells.set(k,[i]); count++;
+  }
+  return {cs,minx,miny,cells,g,count};
+}
+function nearest(ix,x,y,maxR){
+  if(!ix||!ix.count) return null;
+  maxR=maxR||300;
+  const cx0=Math.floor((x-ix.minx)/ix.cs), cy0=Math.floor((y-ix.miny)/ix.cs);
+  let best=-1,bd=Infinity;
+  const scan=(cx,cy)=>{
+    const a=ix.cells.get((cx+100000)*200003+(cy+100000)); if(!a) return;
+    for(let k=0;k<a.length;k++){const i=a[k]; const d=Math.hypot(ix.g.nx[i]-x,ix.g.ny[i]-y); if(d<bd){bd=d;best=i;}}
+  };
+  for(let r=0;r<=maxR;r++){
+    if(r===0) scan(cx0,cy0);
+    else{
+      for(let dx=-r;dx<=r;dx++){
+        if(Math.abs(dx)===r){ for(let dy=-r;dy<=r;dy++) scan(cx0+dx,cy0+dy); }
+        else{ scan(cx0+dx,cy0-r); scan(cx0+dx,cy0+r); }
+      }
+    }
+    if(best>=0&&bd<=r*ix.cs) break;
+  }
+  return best>=0?{node:best,d:bd}:null;
+}
+function dijkstra(g,adj,start,offset){
+  const dist=new Float64Array(g.N).fill(Infinity);
+  if(start<0||start===undefined) return dist;
+  const cap=adj.to.length+8, hk=new Float64Array(cap), hv=new Int32Array(cap); let hs=0;
+  const push=(k,v)=>{let i=hs++; while(i>0){const p=(i-1)>>1; if(hk[p]<=k)break; hk[i]=hk[p]; hv[i]=hv[p]; i=p;} hk[i]=k; hv[i]=v;};
+  dist[start]=offset; push(offset,start);
+  while(hs>0){
+    const u=hv[0], du=hk[0]; hs--;
+    if(hs>0){const k=hk[hs], v=hv[hs]; let i=0; for(;;){let c=2*i+1; if(c>=hs)break; if(c+1<hs&&hk[c+1]<hk[c])c++; if(hk[c]>=k)break; hk[i]=hk[c]; hv[i]=hv[c]; i=c;} hk[i]=k; hv[i]=v;}
+    if(du>dist[u]) continue;
+    for(let p=adj.start[u],q=adj.start[u+1];p<q;p++){
+      const v=adj.to[p], nd=du+g.el[adj.edge[p]];
+      if(nd<dist[v]){dist[v]=nd; push(nd,v);}
+    }
+  }
+  return dist;
+}
+function coverage(g,dist,R,mode,includePlanned=false){
+  const segs=[], segsPlan=[]; let length=0, lengthPlan=0; const car=mode==='car';
+  for(let e=0;e<g.E;e++){
+    if(!includePlanned&&g.planned[e]) continue;
+    if(car&&g.nocar[e]) continue;
+    const a=g.ea[e], b=g.eb[e], L=g.el[e];
+    const fa=!car||g.ow[e]>=0, fb=!car||g.ow[e]<=0;
+    const da=dist[a], db=dist[b];
+    const ca=(fa&&da<R)?Math.min(L,R-da):0;
+    const cb=(fb&&db<R)?Math.min(L,R-db):0;
+    if(ca+cb<=0) continue;
+    const ax=g.nx[a],ay=g.ny[a],bx=g.nx[b],by=g.ny[b];
+    const target=g.planned[e]?segsPlan:segs;
+    if(ca+cb>=L){ target.push(ax,ay,bx,by); length+=L; if(g.planned[e]) lengthPlan+=L; }
+    else{
+      if(ca>0){const t=ca/L; target.push(ax,ay,ax+(bx-ax)*t,ay+(by-ay)*t);}
+      if(cb>0){const t=cb/L; target.push(bx,by,bx+(ax-bx)*t,by+(ay-by)*t);}
+      length+=ca+cb; if(g.planned[e]) lengthPlan+=ca+cb;
+    }
+  }
+  return {segs,segsPlan,allSegs:segsPlan.length?segs.concat(segsPlan):segs,length,lengthPlan};
+}
+function chaikin(pts,it){
+  for(let k=0;k<it;k++){
+    const out=[],n=pts.length;
+    for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n];
+      out.push([0.75*p[0]+0.25*q[0],0.75*p[1]+0.25*q[1]],[0.25*p[0]+0.75*q[0],0.25*p[1]+0.75*q[1]]);}
+    pts=out;
+  }
+  return pts;
+}
+function isoRings(g,segs){
+  if(!segs.length) return [];
+  const CELL=40,RAD=2,HOLE=80,THR=0.5;
+  let minx=Infinity,miny=Infinity,maxx=-Infinity,maxy=-Infinity;
+  for(let i=0;i<segs.length;i+=2){const x=segs[i],y=segs[i+1]; if(x<minx)minx=x; if(x>maxx)maxx=x; if(y<miny)miny=y; if(y>maxy)maxy=y;}
+  const PAD=(RAD+4)*CELL, ox=minx-PAD, oy=miny-PAD;
+  const W=Math.ceil((maxx-minx+2*PAD)/CELL)+2, H=Math.ceil((maxy-miny+2*PAD)/CELL)+2, S=W*H;
+  const c=new Uint8Array(S);
+  for(let i=0;i<segs.length;i+=4){
+    const ax=segs[i],ay=segs[i+1],bx=segs[i+2],by=segs[i+3];
+    const n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/(CELL/2)));
+    for(let k=0;k<=n;k++){const t=k/n; c[Math.floor((ay+(by-ay)*t-oy)/CELL)*W+Math.floor((ax+(bx-ax)*t-ox)/CELL)]=1;}
+  }
+  const offs=[];
+  for(let dy=-RAD;dy<=RAD;dy++)for(let dx=-RAD;dx<=RAD;dx++) if(dx*dx+dy*dy<=RAD*RAD+1) offs.push(dy*W+dx);
+  const m=new Uint8Array(S);
+  for(let idx=0;idx<S;idx++){ if(!c[idx]) continue; for(let k=0;k<offs.length;k++) m[idx+offs[k]]=1; }
+  const seen=new Uint8Array(S), q=new Int32Array(S);
+  for(let s=0;s<S;s++){
+    if(m[s]||seen[s]) continue;
+    let qh=0,qt=0,border=false; q[qt++]=s; seen[s]=1;
+    while(qh<qt){
+      const idx=q[qh++], y=(idx/W)|0, x=idx-y*W;
+      if(x===0||y===0||x===W-1||y===H-1) border=true;
+      let n;
+      if(x>0){n=idx-1; if(!m[n]&&!seen[n]){seen[n]=1;q[qt++]=n;}}
+      if(x<W-1){n=idx+1; if(!m[n]&&!seen[n]){seen[n]=1;q[qt++]=n;}}
+      if(y>0){n=idx-W; if(!m[n]&&!seen[n]){seen[n]=1;q[qt++]=n;}}
+      if(y<H-1){n=idx+W; if(!m[n]&&!seen[n]){seen[n]=1;q[qt++]=n;}}
+    }
+    if(!border&&qt<=HOLE){for(let k=0;k<qt;k++) m[q[k]]=1;}
+  }
+  const f=new Float32Array(S), tmp=new Float32Array(S);
+  for(let i=0;i<S;i++) f[i]=m[i];
+  for(let pass=0;pass<2;pass++){
+    for(let y=0;y<H;y++){const r=y*W; for(let x=1;x<W-1;x++) tmp[r+x]=(f[r+x-1]+f[r+x]+f[r+x+1])/3;}
+    for(let y=1;y<H-1;y++){const r=y*W; for(let x=1;x<W-1;x++) f[r+x]=(tmp[r+x-W]+tmp[r+x]+tmp[r+x+W])/3;}
+  }
+  const T=0,Rr=1,B=2,L=3;
+  const TAB=[[],[L,B],[B,Rr],[L,Rr],[T,Rr],[T,Rr,L,B],[T,B],[T,L],[T,L],[T,B],[T,L,B,Rr],[T,Rr],[L,Rr],[B,Rr],[L,B],[]];
+  const adj=new Map();
+  const link=(p,r)=>{const a=adj.get(p); if(a)a.push(r); else adj.set(p,[r]); const b=adj.get(r); if(b)b.push(p); else adj.set(r,[p]);};
+  const ids=[0,0,0,0];
+  for(let y=0;y<H-1;y++){
+    for(let x=0;x<W-1;x++){
+      const i=y*W+x;
+      const cfg=(f[i]>=THR?8:0)|(f[i+1]>=THR?4:0)|(f[i+W+1]>=THR?2:0)|(f[i+W]>=THR?1:0);
+      if(cfg===0||cfg===15) continue;
+      ids[T]=2*i; ids[Rr]=2*(i+1)+1; ids[B]=2*(i+W); ids[L]=2*i+1;
+      const t=TAB[cfg];
+      for(let k=0;k<t.length;k+=2) link(ids[t[k]],ids[t[k+1]]);
+    }
+  }
+  const pt=id=>{
+    const vert=id&1, idx=id>>1, y=(idx/W)|0, x=idx-y*W;
+    if(!vert){const a=f[idx],b=f[idx+1]; return [x+(THR-a)/(b-a),y];}
+    const a=f[idx],b=f[idx+W]; return [x,y+(THR-a)/(b-a)];
+  };
+  const visited=new Set(), rings=[];
+  for(const [start] of adj){
+    if(visited.has(start)) continue;
+    const ids2=[]; let prev=-1,cur=start;
+    for(;;){
+      visited.add(cur); ids2.push(cur);
+      const n=adj.get(cur), next=(n[0]===prev)?n[1]:n[0];
+      if(next===undefined||next===start||visited.has(next)) break;
+      prev=cur; cur=next;
+    }
+    if(ids2.length<4) continue;
+    let pts=ids2.map(pt), area=0;
+    for(let i=0;i<pts.length;i++){const p=pts[i],r=pts[(i+1)%pts.length]; area+=p[0]*r[1]-r[0]*p[1];}
+    if(Math.abs(area)/2<4) continue;
+    pts=chaikin(pts,pts.length>3000?1:2);
+    rings.push(pts.map(p=>unproject(g,ox+(p[0]+0.5)*CELL,oy+(p[1]+0.5)*CELL)));
+  }
+  return rings;
+}
+function pickName(props){
+  const keys=Object.keys(props||{});
+  for(const re of [/^nome$/,/^name$/,/^name[:_]pt$/,/^brand$/,/^operator$/,/^nm_/,/nome/,/titulo/,/denomin/,/praca|parque/,/descri/]){
+    for(const k of keys){
+      if(re.test(strip(k))){const v=props[k]; if(typeof v==='string'&&v.trim()) return v.trim();}
+    }
+  }
+  return null;
+}
+const SYS_KEY=/^(objectid|fid|globalid|shape|st_|created|last_edited|creator|editor|gid|id$)/;
+function centroidOfRing(r){
+  let a=0,cx=0,cy=0;
+  for(let i=0;i<r.length-1;i++){const x0=r[i][0],y0=r[i][1],x1=r[i+1][0],y1=r[i+1][1],cr=x0*y1-x1*y0; a+=cr; cx+=(x0+x1)*cr; cy+=(y0+y1)*cr;}
+  if(Math.abs(a)<1e-18){let sx=0,sy=0; for(const p of r){sx+=p[0];sy+=p[1];} return [sx/r.length,sy/r.length,0];}
+  return [cx/(3*a),cy/(3*a),Math.abs(a/2)];
+}
+function sampleVerts(rings,max){
+  const all=[]; for(const r of rings) for(const p of r) all.push(p);
+  if(all.length<=max) return all;
+  const out=[],step=all.length/max; for(let i=0;i<max;i++) out.push(all[Math.floor(i*step)]);
+  return out;
+}
+function parseDestinations(features){
+  const out=[];
+  for(const f of features){
+    const g=f&&f.geometry; if(!g) continue; const props=f.properties||{};
+    let lon,lat,outer=[];
+    if(g.type==='Point'){lon=g.coordinates[0];lat=g.coordinates[1];}
+    else if(g.type==='MultiPoint'&&g.coordinates.length){lon=g.coordinates[0][0];lat=g.coordinates[0][1];}
+    else if(g.type==='Polygon'&&g.coordinates.length){outer=[g.coordinates[0]]; const c=centroidOfRing(g.coordinates[0]); lon=c[0];lat=c[1];}
+    else if(g.type==='MultiPolygon'&&g.coordinates.length){
+      let bestA=-1;
+      for(const poly of g.coordinates){ if(!poly.length) continue; outer.push(poly[0]); const c=centroidOfRing(poly[0]); if(c[2]>bestA){bestA=c[2];lon=c[0];lat=c[1];} }
+    }
+    else if(g.type==='LineString'&&g.coordinates.length){let sx=0,sy=0; for(const p of g.coordinates){sx+=p[0];sy+=p[1];} lon=sx/g.coordinates.length; lat=sy/g.coordinates.length;}
+    else continue;
+    if(!(isFinite(lon)&&isFinite(lat))) continue;
+    const access=g.type==='MultiPoint'?g.coordinates.slice(0,160):[[lon,lat]].concat(sampleVerts(outer,40));
+    const name=pickName(props), attrs=[];
+    for(const k of Object.keys(props)){
+      if(SYS_KEY.test(strip(k))) continue; const v=props[k];
+      if(v===null||v===undefined||v===''||typeof v==='object') continue;
+      if(typeof v==='string'&&v.trim()===name) continue;
+      attrs.push([k,String(v)]); if(attrs.length>=4) break;
+    }
+    out.push({name:name||'Destino sem nome',hasName:!!name,attrs,props,lon,lat,rings:outer.map(r=>r.map(p=>[p[1],p[0]])),geometry:g,access});
+  }
+  return out;
+}
+return {haversine,strip,buildGraph,project,unproject,buildIndex,nearest,dijkstra,coverage,isoRings,parseDestinations};
+})();
+</script>
+
+<script id="ui">
+/* ====================== INTERFACE ====================== */
+(function(){
+'use strict';
+const API_ROADS='https://arcgis.itajai.sc.gov.br/server/rest/services/Hosted/itj_sistema_viario/FeatureServer/0/query';
+const API_ROADS_PLAN='https://arcgis.itajai.sc.gov.br/server/rest/services/Hosted/propostainterv_view/FeatureServer/0/query';
+const API_CICLO='https://arcgis.itajai.sc.gov.br/server/rest/services/Hosted/cicloviario_view/FeatureServer/0/query';
+const API_PATRIMONIO='https://arcgis.itajai.sc.gov.br/server/rest/services/Hosted/patrim%C3%B4nio_administra%C3%A7%C3%A3o_Itaja%C3%AD_view/FeatureServer/';
+const patrimonio=id=>API_PATRIMONIO+id+'/query';
+const API_BEACH='https://arcgis.itajai.sc.gov.br/server/rest/services/Hosted/faixa_areia_praias_itajai/FeatureServer/0/query';
+const API_BAIRROS='https://arcgis.itajai.sc.gov.br/server/rest/services/divis%C3%A3o_administrativa/FeatureServer/0/query';
+const DEFAULT_ORIGIN={lat:-26.9078,lon:-48.6619};
+const COLORS={foot:'#D99B00',bike:'#2E9BD6',car:'#003A70'};
+const $=id=>document.getElementById(id);
+const fmt=(n,d=2)=>Number(n).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtInt=n=>Number(n).toLocaleString('pt-BR');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* Compatibilidade: AbortSignal.timeout não existe em Safari/iOS antigos */
+const timeoutSignal=ms=>{
+  if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout) return AbortSignal.timeout(ms);
+  const c=new AbortController(); setTimeout(()=>c.abort(),ms); return c.signal;
+};
+
+const S={
+  T:5, speeds:{foot:4.8,bike:14.5,car:40}, modes:{foot:true,bike:true,car:true},
+  bikeScenario:'road', // 'road' | 'ciclo-exist' | 'ciclo-plan'
+  includeRoadsPlan:false,
+  view:'mancha', analysisActive:false, origin:{...DEFAULT_ORIGIN},
+  roads:null, roadsPlan:null, ciclo:null, bairros:null
+};
+let layerErrors=[], originPending=false, originVersion=0, roadsPlanFiltered=[];
+
+const DEST_DEFS=[
+ {kind:'saude',key:'saude',url:patrimonio(8),decode:true,label:'Saúde',color:'#DC2626',fallback:'Unidade de saúde sem nome'},
+ {kind:'educacao',key:'educacao',url:patrimonio(3),decode:true,label:'Educação',color:'#7C3AED',fallback:'Unidade de educação sem nome'},
+ {kind:'park',key:'pracas',url:patrimonio(5),decode:true,label:'Praças',color:'#16A34A',fallback:'Praça sem nome'},
+ {kind:'sport',key:'esporte',url:patrimonio(1),decode:true,label:'Áreas de esporte',color:'#EA580C',fallback:'Área de esporte sem nome'},
+ {kind:'beach',key:'beach',url:API_BEACH,decode:false,label:'Praias e faixas de areia',color:'#0284C7',fallback:'Praia sem nome'}
+];
+const API_GM='https://arcgis.itajai.sc.gov.br/server/rest/services/Hosted/google_maps_itajai_dados_view/FeatureServer/0/query';
+const DEST_STEP=17/DEST_DEFS.length;
+const DESTINATIONS=DEST_DEFS.map((d,i)=>({...d,p0:62+i*DEST_STEP,p1:62+(i+1)*DEST_STEP}));
+
+let analysisAreas={};
+let G=null, ixF=null, ixFP=null, ixC=null, ixCP=null;
+let GC=null, ixCE=null, ixCP_c=null;
+let D=null, dests=[], originMarker=null, ready=false;
+
+/* ---------- mapa ---------- */
+const map=L.map('map',{zoomControl:false,preferCanvas:true,minZoom:9}).setView([DEFAULT_ORIGIN.lat,DEFAULT_ORIGIN.lon],13);
+L.control.zoom({position:'bottomright',zoomInTitle:'Aproximar',zoomOutTitle:'Afastar'}).addTo(map);
+L.control.scale({position:'bottomleft',metric:true,imperial:false,maxWidth:100}).addTo(map);
+map.createPane('labels'); map.getPane('labels').style.zIndex=430; map.getPane('labels').style.pointerEvents='none';
+const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+const esriBase=L.tileLayer(ESRI+'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles &copy; Esri &mdash; &copy; OpenStreetMap contributors',maxNativeZoom:16,maxZoom:19}).addTo(map);
+const esriLabels=L.tileLayer(ESRI+'World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{pane:'labels',maxNativeZoom:16,maxZoom:19}).addTo(map);
+let tileOk=false,tileErr=0;
+esriBase.on('tileload',()=>{tileOk=true;});
+esriBase.on('tileerror',()=>{
+  tileErr++;
+  if(!tileOk&&tileErr>=4&&map.hasLayer(esriBase)){
+    map.removeLayer(esriBase); map.removeLayer(esriLabels);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap contributors',maxZoom:19}).addTo(map);
+  }
+});
+map.createPane('iso'); map.getPane('iso').style.zIndex=410;
+map.createPane('ciclo'); map.getPane('ciclo').style.zIndex=425;
+map.createPane('dest'); map.getPane('dest').style.zIndex=450;
+const rIso=L.canvas({pane:'iso',padding:0.5}), rCiclo=L.canvas({pane:'ciclo',padding:0.5}), rDest=L.canvas({pane:'dest',padding:0.5});
+const isoLayer=L.layerGroup().addTo(map);
+const cicloLayer=L.layerGroup().addTo(map);
+const roadsPlanLayer=L.layerGroup().addTo(map);
+let bairrosIndex=[],bairroNameKey=null,bairroLabel=null;
+
+function addDestinationControl(cfg){
+  cfg.layer=L.layerGroup().addTo(map); cfg.visible=true;
+  const box=document.createElement('div'); box.className='destbox';
+  box.innerHTML='<div class="dest-head"><input type="checkbox" checked aria-label="Exibir '+esc(cfg.label)+' no mapa"><button type="button" class="dest-toggle" aria-expanded="false" aria-controls="list_'+cfg.key+'"><i class="sw" style="background:'+cfg.color+'"></i><span class="dest-name">'+esc(cfg.label)+'</span><span class="dest-count" title="Aguardando análise">—</span><svg class="dest-chevron" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 7 5 5 5-5"/></svg></button></div><div class="dest-summary" role="status" hidden>Aguardando análise.</div><div class="dest-list" id="list_'+cfg.key+'" hidden></div>';
+  cfg.summary=box.querySelector('.dest-summary'); cfg.countEl=box.querySelector('.dest-count'); cfg.checkbox=box.querySelector('input'); cfg.toggle=box.querySelector('.dest-toggle'); cfg.listEl=box.querySelector('.dest-list'); cfg.rows=[]; cfg.emptyText='Aguardando análise.';
+  cfg.checkbox.addEventListener('change',e=>{cfg.visible=e.target.checked; updateDests();});
+  cfg.toggle.addEventListener('click',()=>{
+    const open=cfg.toggle.getAttribute('aria-expanded')!=='true';
+    for(const other of DESTINATIONS){other.toggle.setAttribute('aria-expanded','false'); other.listEl.hidden=true; other.summary.hidden=true;}
+    if(open){cfg.toggle.setAttribute('aria-expanded','true'); cfg.listEl.hidden=false; cfg.summary.hidden=false; renderDestList(cfg);}
+  });
+  $('destinationControls').appendChild(box);
+  cfg.box=box;
+}
+function addDestinationFile(cfg){
+  const fw=document.createElement('div');
+  fw.innerHTML='<label class="f" for="file_'+cfg.key+'">'+esc(cfg.label)+' (GeoJSON, opcional)</label><input type="file" id="file_'+cfg.key+'" accept=".geojson,.json,application/json"><div class="st" id="st_'+cfg.key+'"></div>';
+  $('destFiles').appendChild(fw);
+  fw.querySelector('input').addEventListener('change',e=>readFile(e.target,cfg.key));
+}
+
+
+for(const cfg of DESTINATIONS){addDestinationControl(cfg);addDestinationFile(cfg);}
+addDestinationFile({key:'gm',label:'Estabelecimentos Google Maps (grupo)'});
+function configureGmCategories(){
+  for(const cfg of DESTINATIONS.filter(c=>c.dynamic)){map.removeLayer(cfg.layer);cfg.box.remove();delete S[cfg.key];}
+  DESTINATIONS.splice(DEST_DEFS.length);
+  if(!S.gm) return;
+  const groups=new Map();
+  for(const feature of S.gm){
+    const props=feature.properties||{};
+    const field=Object.keys(props).find(k=>k.toLowerCase()==='grupo');
+    const label=String(field?props[field]??'':'').trim()||'Sem categoria informada';
+    if(/saude|educacao|health|education/.test(Engine.strip(label))) continue;
+    if(!groups.has(label)) groups.set(label,[]);
+    groups.get(label).push(feature);
+  }
+  const palette=['#B45309','#DB2777','#475569','#0D9488','#9333EA','#2563EB','#BE123C','#4D7C0F','#0891B2','#A16207'];
+  [...groups.keys()].sort((a,b)=>a.localeCompare(b,'pt-BR')).forEach((label,i)=>{
+    const key='gm_cat_'+i;
+    const cfg={key,kind:key,label,color:palette[i%palette.length],fallback:label+' — sem nome',dynamic:true};
+    S[key]=groups.get(label); DESTINATIONS.push(cfg); addDestinationControl(cfg);
+  });
+}
+
+function setDestDrawer(open){
+  const drawer=$('destDrawer'),toggle=$('destDrawerToggle');
+  if(!open && drawer.contains(document.activeElement)) toggle.focus({preventScroll:true});
+  drawer.classList.toggle('is-open',open); drawer.inert=!open;
+  drawer.setAttribute('aria-hidden',String(!open)); toggle.setAttribute('aria-expanded',String(open));
+  if(open) $('destDrawerClose').focus({preventScroll:true});
+}
+$('destDrawerToggle').addEventListener('click',()=>setDestDrawer($('destDrawerToggle').getAttribute('aria-expanded')!=='true'));
+$('destDrawerClose').addEventListener('click',()=>setDestDrawer(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('destDrawer').classList.contains('is-open')&&$('modal').style.display!=='flex') setDestDrawer(false);});
+
+/* ---------- carga dos dados ---------- */
+function setProgress(p,msg){ if(p!=null) $('lfill').style.width=Math.max(0,Math.min(100,p))+'%'; if(msg!=null) $('lstatus').textContent=msg; }
+async function getJSON(url,tries,fetchOpts){
+  let err;
+  for(let i=0;i<=(tries??2);i++){
+    try{
+      const r=await fetch(url,Object.assign({signal:timeoutSignal(20000)},fetchOpts));
+      let j=null;
+      try{ j=await r.json(); }catch(_){}
+      if(!r.ok){
+        const detail=j&&j.error?(j.error.message+(Array.isArray(j.error.details)&&j.error.details.length?' ('+j.error.details.join('; ')+')':'')):'';
+        const httpErr=new Error('HTTP '+r.status+(detail?': '+detail:''));
+        httpErr.status=r.status;
+        throw httpErr;
+      }
+      if(!j) throw new Error('Resposta JSON inválida');
+      if(j.error){
+        const arcErr=new Error(j.error.message||'Erro do servidor ArcGIS');
+        if(j.error.code===400) arcErr.status=400;
+        throw arcErr;
+      }
+      return j;
+    }catch(e){
+      err=e;
+      if(e&&e.status===400) break;
+      await sleep(400*(i+1));
+    }
+  }
+  throw err;
+}
+async function fetchLayer(base,label,p0,p1,where='1=1'){
+  const buildUrl=params=>base+'?'+new URLSearchParams(params);
+  const parseBatch=(j,expectCount)=>{
+    const list=normalizeGeo(j);
+    if(expectCount!=null&&list.length!==expectCount) throw new Error('Carga incompleta: '+label);
+    return list;
+  };
+
+  /* 1) Estratégia principal: returnIdsOnly + lotes de objectIds */
+  try{
+    const ids=await getJSON(buildUrl({where,returnIdsOnly:'true',returnGeometry:'false',f:'json'}));
+    if(!Array.isArray(ids.objectIds)) throw Object.assign(new Error('Identificadores não retornados pelo serviço.'),{status:400});
+    if(!ids.objectIds.length) return [];
+    const unique=[...new Set(ids.objectIds)].sort((a,b)=>a-b), feats=[], groups=[];
+    for(let i=0;i<unique.length;i+=200) groups.push(unique.slice(i,i+200));
+    let next=0,done=0,useEsriJson=false;
+    async function worker(){
+      while(next<groups.length){
+        const batch=groups[next++];
+        const objStr=batch.join(',');
+        let j;
+        if(!useEsriJson){
+          try{
+            j=await getJSON(buildUrl({where,outFields:'*',returnGeometry:'true',outSR:'4326',geometryPrecision:'6',f:'geojson',objectIds:objStr}));
+          }catch(e){
+            if(e&&e.status===400){
+              useEsriJson=true;
+              j=await getJSON(buildUrl({where,outFields:'*',returnGeometry:'true',outSR:'4326',f:'json',objectIds:objStr}));
+            }else throw e;
+          }
+        }else{
+          j=await getJSON(buildUrl({where,outFields:'*',returnGeometry:'true',outSR:'4326',f:'json',objectIds:objStr}));
+        }
+        feats.push(...parseBatch(j,batch.length));
+        done+=batch.length;
+        setProgress(p0+(p1-p0)*done/unique.length,label+': '+fmtInt(done)+' de '+fmtInt(unique.length)+' feições');
+      }
+    }
+    await Promise.all(Array.from({length:Math.min(3,groups.length)},worker));
+    return feats;
+  }catch(e){
+    if(!e||e.status!==400) throw e;
+  }
+
+  /* 2) Fallback para views ArcGIS que rejeitam returnIdsOnly/objectIds/geojson com HTTP 400 */
+  const fetchPaginated=async outFields=>{
+    const feats=[], pageSize=1000;
+    let offset=0;
+    for(;;){
+      const params={where,outFields,returnGeometry:'true',outSR:'4326',f:'json'};
+      params.resultOffset=String(offset); params.resultRecordCount=String(pageSize);
+      const j=await getJSON(buildUrl(params));
+      const page=normalizeGeo(j);
+      feats.push(...page);
+      setProgress(p0+(p1-p0)*0.7,label+': '+fmtInt(feats.length)+' feições');
+      if(!page.length||(!j.exceededTransferLimit&&page.length<pageSize)) break;
+      offset+=page.length;
+    }
+    return feats;
+  };
+  try{
+    return await fetchPaginated('*');
+  }catch(e){
+    if(e&&e.status===400){
+      try{ return await fetchPaginated('plan'); }
+      catch(e2){ if(e2&&e2.status===400) return await fetchPaginated(''); throw e2; }
+    }
+    throw e;
+  }
+}
+async function decodeDomains(url,feats){
+  const meta=await getJSON(url.replace(/\/query$/,'')+'?f=json');
+  const info={};
+  for(const f of meta.fields||[]){
+    const dom={};
+    if(f.domain&&Array.isArray(f.domain.codedValues)) for(const c of f.domain.codedValues) dom[c.code]=c.name;
+    info[f.name]={alias:f.alias||f.name,dom,hasDom:Object.keys(dom).length>0,isInt:/Integer/.test(f.type||'')};
+  }
+  for(const ft of feats){
+    const p=ft.properties||{},np={};
+    for(const k of Object.keys(p)){
+      const m=info[k]; let v=p[k];
+      if(m&&m.isInt&&!m.hasDom&&!/^(objectid|fid)$/i.test(k)) continue;
+      if(m&&m.hasDom){ if(v!==null&&v!==undefined&&Object.prototype.hasOwnProperty.call(m.dom,v)) v=m.dom[v]; np[m.alias]=v; }
+      else np[k]=v;
+    }
+    ft.properties=np;
+  }
+}
+function normalizeGeo(j){
+  if(j&&j.type==='FeatureCollection'&&Array.isArray(j.features)) return j.features;
+  if(j&&j.type==='Feature') return [j];
+  if(j&&Array.isArray(j.features)){
+    return j.features.map(f=>{
+      const g=f.geometry; let geom=null;
+      if(g){
+        if(g.paths) geom=g.paths.length===1?{type:'LineString',coordinates:g.paths[0]}:{type:'MultiLineString',coordinates:g.paths};
+        else if(g.rings) geom={type:'Polygon',coordinates:g.rings};
+        else if(g.points) geom={type:'MultiPoint',coordinates:g.points};
+        else if(g.x!==undefined) geom={type:'Point',coordinates:[g.x,g.y]};
+        else if(g.type) geom=g;
+      }
+      return {type:'Feature',properties:f.attributes||f.properties||{},geometry:geom};
+    });
+  }
+  throw new Error('Arquivo não reconhecido como GeoJSON.');
+}
+function showFallback(msg){
+  $('lbar').style.display='none'; $('lstatus').style.display='none';
+  $('lmsg').textContent='Não foi possível concluir o carregamento automático.';
+  $('fbMsg').innerHTML=msg; $('fallback').style.display='block'; $('loader').style.display='flex';
+  refreshFallback();
+}
+function refreshFallback(errKey,errMsg){
+  const items=[['roads','stRoads'],['roadsPlan','stRoadsPlan'],['ciclo','stCiclo'],...DEST_DEFS.map(c=>[c.key,'st_'+c.key]),['gm','st_gm'],['bairros','stBairros']];
+  for(const [key,id] of items){
+    const el=$(id); if(!el) continue;
+    el.classList.toggle('err',errKey===key&&!!errMsg);
+    el.textContent=errKey===key&&errMsg?errMsg:S[key]?fmtInt(S[key].length)+' feições carregadas.':'Não carregado.';
+  }
+  $('startFiles').disabled=!S.roads;
+}
+function readFile(input,key){
+  const file=input.files&&input.files[0]; if(!file) return;
+  const rd=new FileReader();
+  rd.onload=()=>{ try{ S[key]=normalizeGeo(JSON.parse(rd.result)); refreshFallback(); }catch(e){ S[key]=null; refreshFallback(key,'Erro ao ler «'+file.name+'»: '+e.message); } };
+  rd.readAsText(file);
+}
+$('fileRoads').addEventListener('change',e=>readFile(e.target,'roads'));
+$('fileRoadsPlan').addEventListener('change',e=>readFile(e.target,'roadsPlan'));
+$('fileCiclo').addEventListener('change',e=>readFile(e.target,'ciclo'));
+$('fileBairros').addEventListener('change',e=>readFile(e.target,'bairros'));
+$('retry').addEventListener('click',()=>{ resetLoaderView(); loadAll(); });
+$('startFiles').addEventListener('click',()=>{ resetLoaderView(); startWithData(); });
+function resetLoaderView(){ $('fallback').style.display='none'; $('lbar').style.display='block'; $('lstatus').style.display='block'; $('lmsg').textContent='Carregando os dados geográficos da Prefeitura de Itajaí…'; setProgress(0,'Iniciando…'); }
+
+/* Ciclovias: coluna "plan" -> "exixtentes"/"existentes" = pronta (0), demais = planejada (1) */
+function isCicloPlanned(props){
+  let val=null;
+  for(const k of Object.keys(props||{})){
+    if(Engine.strip(k)==='plan'){ val=props[k]; break; }
+  }
+  const s=Engine.strip(val??'');
+  return !/^exixtent|^existent/.test(s);
+}
+/* Vias planejadas: coluna "tipoint" iniciando com "Nova Ligação" */
+function isNovaLigacao(props){
+  let val=null;
+  for(const k of Object.keys(props||{})){
+    if(Engine.strip(k)==='tipoint'){ val=props[k]; break; }
+  }
+  return Engine.strip(val??'').startsWith('nova ligacao');
+}
+
+async function loadAll(){
+  layerErrors=[];
+  if(!S.roads){try{setProgress(2,'Baixando o sistema viário…'); S.roads=await fetchLayer(API_ROADS,'Sistema viário',2,52);}catch(e){showFallback('Falha no sistema viário: '+esc(e.message)+'. Importe o GeoJSON em WGS84 ou tente novamente.');return;}}
+  if(API_ROADS_PLAN&&!S.roadsPlan){try{setProgress(52,'Baixando vias planejadas…'); S.roadsPlan=await fetchLayer(API_ROADS_PLAN,'Vias planejadas',52,57);}catch(e){layerErrors.push('Vias planejadas: '+e.message);}}
+  if(!S.ciclo){try{setProgress(57,'Baixando rede cicloviária…'); S.ciclo=await fetchLayer(API_CICLO,'Rede cicloviária',57,62);}catch(e){layerErrors.push('Rede cicloviária: '+e.message);}}
+  for(const cfg of DESTINATIONS.filter(c=>!c.dynamic)){
+    const {key,url,label,p0,p1,where='1=1'}=cfg;
+    if(!S[key])try{
+      S[key]=await fetchLayer(url,label,p0,p1,where);
+      if(cfg.decode)try{await decodeDomains(url,S[key]);}catch(e){}
+    }catch(e){layerErrors.push(label+': '+e.message);}
+  }
+  if(!S.gm)try{S.gm=await fetchLayer(API_GM,'Estabelecimentos Google Maps',79,82);}catch(e){layerErrors.push('Estabelecimentos Google Maps: '+e.message);}
+  if(!S.bairros)try{setProgress(83,'Baixando limites dos bairros…'); S.bairros=await fetchLayer(API_BAIRROS,'Bairros',83,86);}catch(e){}
+  /* Camadas opcionais indisponíveis não bloqueiam o app: iniciamos com o que há e avisamos. */
+  startWithData();
+}
+
+async function startWithData(){
+  try{
+    setProgress(88,'Montando os grafos (buffer 15,00 m)…'); await sleep(30);
+    roadsPlanFiltered=(S.roadsPlan||[]).filter(f=>isNovaLigacao(f.properties));
+    const roadFeats=S.roads.map(f=>({...f,_pl:0})).concat(roadsPlanFiltered.map(f=>({...f,_pl:1})));
+    G=Engine.buildGraph(roadFeats,{isPlanned:(_,f)=>f._pl===1,bridgeBuf:15});
+    const hasNode=(adj)=>i=>adj.start[i+1]>adj.start[i];
+    ixF=Engine.buildIndex(G,hasNode(G.adjFoot));
+    ixFP=Engine.buildIndex(G,hasNode(G.adjFootPlan));
+    ixC=Engine.buildIndex(G,hasNode(G.adjCar));
+    ixCP=Engine.buildIndex(G,hasNode(G.adjCarPlan));
+
+    GC=null; ixCE=null; ixCP_c=null;
+    if(S.ciclo&&S.ciclo.length){
+      try{
+        GC=Engine.buildGraph(S.ciclo,{lon0:G.lon0,lat0:G.lat0,ignoreOneway:true,isPlanned:p=>isCicloPlanned(p),bridgeBuf:15});
+        ixCE=Engine.buildIndex(GC,hasNode(GC.adjFoot));
+        ixCP_c=Engine.buildIndex(GC,hasNode(GC.adjFootPlan));
+      }catch(e){ console.warn('Rede cicloviária sem linhas válidas:',e); }
+    }
+    const sel=$('bikeScenario');
+    sel.options[1].disabled=!GC; sel.options[2].disabled=!GC;
+    if(!GC){ S.bikeScenario='road'; sel.value='road'; }
+
+    const hasRoadsPlan=roadsPlanFiltered.length>0;
+    $('incRoadsPlan').disabled=!hasRoadsPlan;
+    $('roadsPlanLabel').classList.toggle('disabled',!hasRoadsPlan);
+    $('roadsPlanText').textContent=hasRoadsPlan?'Incluir vias planejadas — Nova Ligação ('+fmt(G.info.plannedKm)+' km)':'Incluir vias planejadas (sem feições Nova Ligação)';
+
+    setProgress(94,'Indexando os destinos…'); await sleep(30);
+    $('layerWarning').textContent=layerErrors.length?'Camadas opcionais indisponíveis: '+layerErrors.join('; '):'';
+    configureGmCategories();
+    dests=DESTINATIONS.flatMap(cfg=>Engine.parseDestinations(S[cfg.key]||[]).map(d=>({...d,kind:cfg.kind,name:d.hasName?d.name:cfg.fallback})));
+    for(const d of dests){
+      d.cand=[];
+      for(const a of d.access){
+        const [x,y]=Engine.project(G,a[0],a[1]);
+        const nf=Engine.nearest(ixF,x,y,22), nfp=Engine.nearest(ixFP,x,y,22);
+        const nc=Engine.nearest(ixC,x,y,22), ncp=Engine.nearest(ixCP,x,y,22);
+        const nce=ixCE?Engine.nearest(ixCE,x,y,22):null, ncp_c=ixCP_c?Engine.nearest(ixCP_c,x,y,22):null;
+        d.cand.push({
+          point:[a[1],a[0]],
+          nf:nf?nf.node:-1, of:nf?nf.d:Infinity,
+          nfp:nfp?nfp.node:-1, ofp:nfp?nfp.d:Infinity,
+          nc:nc?nc.node:-1, oc:nc?nc.d:Infinity,
+          ncp:ncp?ncp.node:-1, ocp:ncp?ncp.d:Infinity,
+          nce:nce?nce.node:-1, oce:nce?nce.d:Infinity,
+          ncp_c:ncp_c?ncp_c.node:-1, ocp_c:ncp_c?ncp_c.d:Infinity
+        });
+      }
+    }
+    buildBairros();
+    fillDataInfo();
+    setProgress(100,'Pronto.');
+    ready=true;
+    map.setView([S.origin.lat,S.origin.lon],13);
+    $('loader').style.display='none';
+    setOrigin(S.origin.lat,S.origin.lon,false,'Centro de Itajaí',false);
+    if(layerErrors.length) $('analysisHint').textContent='Atenção: '+layerErrors.length+' camada(s) indisponível(is). Detalhes em Destinos.';
+  }catch(e){
+    console.error(e); S.roads=null;
+    showFallback('Erro ao processar os dados: '+esc(e.message)+'.');
+  }
+}
+
+function fillDataInfo(){
+  const i=G.info, lines=[];
+  lines.push('Sistema viário: '+fmtInt(S.roads.length)+' feições · '+fmt(i.totalKm)+' km atuais · '+fmtInt(roadsPlanFiltered.length)+' novas ligações planejadas ('+fmt(i.plannedKm)+' km) · '+fmtInt(i.bridges)+' ligações por buffer (15,00 m).');
+  if(GC) lines.push('Rede cicloviária: '+fmtInt(S.ciclo.length)+' feições · '+fmt(GC.info.totalKm)+' km existentes · '+fmt(GC.info.plannedKm)+' km planejadas · '+fmtInt(GC.info.bridges)+' ligações por buffer (15,00 m).');
+  else lines.push('Rede cicloviária: não carregada.');
+  for(const cfg of DESTINATIONS) lines.push(esc(cfg.label)+': '+(S[cfg.key]?fmtInt(dests.filter(d=>d.kind===cfg.kind).length):'não carregados')+'.');
+  lines.push('Google Maps (grupo): '+(S.gm?fmtInt(S.gm.length)+' feições · '+DESTINATIONS.filter(c=>c.dynamic).length+' categorias':'não carregada')+'.');
+  lines.push('Bairros: '+(S.bairros?fmtInt(bairrosIndex.length)+' polígonos válidos':'não carregados')+'.');
+  $('dataInfo').innerHTML=lines.join('<br>');
+}
+
+/* ---------- bairros ---------- */
+function bairroField(features){
+  const fields=new Map();
+  for(const f of features){for(const [key,value] of Object.entries(f.properties||{})){
+    if(typeof value!=='string'||!value.trim()) continue;
+    const k=Engine.strip(key).replace(/[^a-z0-9]/g,'');
+    let score=0;
+    if(/^(bairro|nomebairro|nmbairro)$/.test(k)) score=100;
+    else if(/bairro/.test(k)&&!/cod|id|area/.test(k)) score=90;
+    else if(/^(nome|name|nm)$/.test(k)) score=75;
+    if(!score) continue;
+    const old=fields.get(key)||{score,count:0}; old.count++; fields.set(key,old);
+  }}
+  return [...fields.entries()].sort((a,b)=>b[1].score-a[1].score||b[1].count-a[1].count)[0]?.[0]||null;
+}
+function indexBairros(features){
+  const key=bairroField(features), items=[];
+  for(const f of features){
+    const g=f.geometry; if(!g||!['Polygon','MultiPolygon'].includes(g.type)) continue;
+    const polygons=g.type==='Polygon'?[g.coordinates]:g.coordinates;
+    const areas=polygons.map(poly=>areaFromRings(poly.filter(r=>r.length>=4).map(r=>r.map(p=>[p[1],p[0]])))).filter(a=>a.length);
+    if(!areas.length) continue;
+    const raw=key?f.properties?.[key]:null;
+    items.push({feature:f,areas,name:typeof raw==='string'&&raw.trim()?raw.trim():null});
+  }
+  return {key,items};
+}
+function buildBairros(){ const ix=indexBairros(S.bairros||[]); bairrosIndex=ix.items; bairroNameKey=ix.key; }
+function updateBairro(lat,lon){
+  bairroLabel=null;
+  const found=bairrosIndex.filter(b=>b.areas.some(area=>insideArea([lat,lon],area)));
+  if(found.length) bairroLabel=[...new Set(found.map(b=>b.name||'').filter(Boolean))].join(' / ')||null;
+  const name=$('bairroName'); name.textContent=bairroLabel||''; name.hidden=!S.analysisActive||!bairroLabel;
+}
+
+/* ---------- geometria e destinos ---------- */
+function areaFromRings(rings){
+  return rings.map(points=>{
+    let minY=Infinity,maxY=-Infinity,minX=Infinity,maxX=-Infinity;
+    for(const [y,x] of points){if(y<minY)minY=y;if(y>maxY)maxY=y;if(x<minX)minX=x;if(x>maxX)maxX=x;}
+    return {points,minY,maxY,minX,maxX};
+  });
+}
+function insideArea(point,area){
+  const [y,x]=point; let inside=false;
+  for(const {points,minY,maxY,minX,maxX} of area||[]){
+    if(y<minY||y>maxY||x<minX||x>maxX) continue;
+    for(let i=0,j=points.length-1;i<points.length;j=i++){
+      const [ay,ax]=points[j],[by,bx]=points[i];
+      const cross=(x-ax)*(by-ay)-(y-ay)*(bx-ax);
+      if(Math.abs(cross)<1e-14&&x>=Math.min(ax,bx)-1e-10&&x<=Math.max(ax,bx)+1e-10&&y>=Math.min(ay,by)-1e-10&&y<=Math.max(ay,by)+1e-10) return true;
+      if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax) inside=!inside;
+    }
+  }
+  return inside;
+}
+function getModeDistArray(m){
+  if(!D) return null;
+  if(m==='bike'){
+    if(S.bikeScenario==='ciclo-exist') return D.cicloExist;
+    if(S.bikeScenario==='ciclo-plan') return D.cicloPlan;
+    return S.includeRoadsPlan?D.footPlan:D.foot;
+  }
+  if(m==='car') return S.includeRoadsPlan?D.carPlan:D.car;
+  return S.includeRoadsPlan?D.footPlan:D.foot;
+}
+function getCandNodeOffset(c,m){
+  if(m==='bike'){
+    if(S.bikeScenario==='ciclo-exist') return [c.nce,c.oce];
+    if(S.bikeScenario==='ciclo-plan') return [c.ncp_c,c.ocp_c];
+    return S.includeRoadsPlan?[c.nfp,c.ofp]:[c.nf,c.of];
+  }
+  if(m==='car') return S.includeRoadsPlan?[c.ncp,c.ocp]:[c.nc,c.oc];
+  return S.includeRoadsPlan?[c.nfp,c.ofp]:[c.nf,c.of];
+}
+function destinationResults(d){
+  const result={};
+  for(const m of ['foot','bike','car']){
+    const distArr=getModeDistArray(m);
+    let time=Infinity,distance=Infinity,match=null;
+    if(distArr){
+      for(const c of d.cand){
+        const [node,offset]=getCandNodeOffset(c,m);
+        if(node<0) continue;
+        const meters=distArr[node]+offset;
+        const t=meters/(S.speeds[m]/3.6)/60;
+        if(t<time){time=t;distance=meters;}
+        if(t<=S.T+1e-9&&insideArea(c.point,analysisAreas[m])&&(!match||t<match.time)) match={time:t,point:c.point};
+      }
+    }
+    result[m]={time,distance,match};
+  }
+  return result;
+}
+function countReachableDests(distArr,nodeKey,offKey,speed,area){
+  if(!distArr||!area||!area.length) return 0;
+  let count=0;
+  for(const d of dests){
+    let ok=false;
+    for(const c of d.cand){
+      const node=c[nodeKey], off=c[offKey];
+      if(node<0) continue;
+      const t=(distArr[node]+off)/(speed/3.6)/60;
+      if(t<=S.T+1e-9&&insideArea(c.point,area)){ ok=true; break; }
+    }
+    if(ok) count++;
+  }
+  return count;
+}
+
+/* ---------- radar ---------- */
+const MODE_NAME={foot:'A pé',bike:'Bicicleta',car:'Automóvel'};
+let radarFocus='all',radarZoomIndex=0;
+const RADAR_ZOOM=[1,2,4,10,20];
+const RADAR_SUCCESS_COLOR='#16A34A';
+const RADAR_LABELS={saude:['Saúde'],educacao:['Educação'],pracas:['Praças'],esporte:['Esporte'],beach:['Praias']};
+function proximityScore(time,limit){
+  if(time===null||!Number.isFinite(limit)||limit<=0) return null;
+  if(time===Infinity) return 0;
+  if(!Number.isFinite(time)||time<0) return null;
+  return time<=limit?100:100*limit/time;
+}
+const RADAR_DESCRIPTIONS={saude:'Unidades de saúde da rede municipal cadastradas na camada oficial.',educacao:'Unidades educacionais cadastradas na camada oficial do município.',pracas:'Praças públicas destinadas à convivência e ao lazer.',esporte:'Espaços e equipamentos municipais destinados à prática esportiva.',beach:'Praias e faixas de areia destinadas ao acesso ao litoral e lazer.'};
+function categoryDescription(cfg){
+  if(RADAR_DESCRIPTIONS[cfg.key]) return RADAR_DESCRIPTIONS[cfg.key];
+  const names=[...new Set(dests.filter(d=>d.kind===cfg.kind&&d.hasName).map(d=>d.name))].slice(0,3);
+  return (cfg.label==='Sem categoria informada'?'Estabelecimentos sem classificação no campo grupo.':'Estabelecimentos classificados como “'+cfg.label+'” na base Google Maps.')+(names.length?' Exemplos: '+names.join('; ')+'.':'');
+}
+const radarTooltip=document.createElement('div'); radarTooltip.id='radarTooltip'; radarTooltip.hidden=true; radarTooltip.setAttribute('role','tooltip'); document.body.append(radarTooltip);
+function hideRadarTooltip(){radarTooltip.hidden=true;}
+function showRadarTooltip(text,x,y){radarTooltip.textContent=text;radarTooltip.hidden=false; const r=radarTooltip.getBoundingClientRect();radarTooltip.style.left=Math.max(8,Math.min(x+12,innerWidth-r.width-8))+'px';radarTooltip.style.top=Math.max(8,Math.min(y+12,innerHeight-r.height-8))+'px';}
+window.addEventListener('resize',hideRadarTooltip);document.addEventListener('scroll',hideRadarTooltip,true);document.addEventListener('keydown',e=>{if(e.key==='Escape')hideRadarTooltip();});document.addEventListener('pointerdown',e=>{if(!e.target.closest('.radar-axis-label'))hideRadarTooltip();});
+function radarData(configs,limit){
+  return configs.map(cfg=>{
+    const r=cfg.radar, nearest=r?.nearest??null;
+    const ipu=Object.fromEntries(['foot','bike','car'].map(m=>[m,proximityScore(nearest?.[m]?.time??null,limit)]));
+    return {key:cfg.key,label:cfg.label,description:categoryDescription(cfg),total:r?.total??null,counts:r?.reach??null,nearest,ipu,values:ipu};
+  });
+}
+function formatIPU(v){return v===null?'—':v===100?'100,00%':fmt(Math.min(v,99.99),2)+'%';}
+function nearestText(n){return !n||n.time===null?'Sem informação':!Number.isFinite(n.time)?'Sem conexão na rede':fmt(n.time,2)+' min · '+fmt(n.distance/1000,2)+' km';}
+function inferRadarBucket(entry){
+  const s=Engine.strip((entry.label||'')+' '+(entry.key||''));
+  if(/saud|educ|escola|creche|prac|esport|praia|lazer|cultur|bibli|juvent|idos|animal|assist|social|cidad|abrig|segur|public/.test(s)) return 'community';
+  if(/abastec|alimenta|comerc|mercad|servic|banco|finance|farm|cotidian|turis|hotel|restaur|padar|conveni|shop|varej/.test(s)) return 'commerce';
+  return null;
+}
+function splitRadarGroups(data){
+  if(data.length<=8) return [{key:"all",title:"Proximidade urbana",items:data}];
+  const community=[], commerce=[], uncategorized=[];
+  for(const entry of data){
+    const bucket=inferRadarBucket(entry);
+    if(bucket==='community') community.push(entry);
+    else if(bucket==='commerce') commerce.push(entry);
+    else uncategorized.push(entry);
+  }
+  for(const entry of uncategorized){
+    (community.length<=commerce.length?community:commerce).push(entry);
+  }
+  if(!community.length&&commerce.length) community.push(...commerce.splice(0,Math.ceil(commerce.length/2)));
+  if(!commerce.length&&community.length>1) commerce.push(...community.splice(Math.ceil(community.length/2)));
+  while(Math.abs(community.length-commerce.length)>2){const larger=community.length>commerce.length?community:commerce; const smaller=larger===community?commerce:community; smaller.push(larger.pop());}
+  return [
+    {key:'community',title:'Equipamentos e bem-estar',items:community},
+    {key:'commerce',title:'Comércio e serviços',items:commerce}
+  ].filter(group=>group.items.length);
+}
+function radarAxisLabels(d,n){
+  return RADAR_LABELS[d.key]||d.label.split(/\s+/).reduce((a,w)=>{if(a.length&&a[a.length-1].length+w.length<20)a[a.length-1]+=' '+w;else a.push(w);return a;},[]);
+}
+function renderRadarPanel(svg,legend,panelTitle,group,plotted,max){
+  svg.replaceChildren(); legend.replaceChildren();
+  if(!group||!group.items.length){svg.hidden=true; legend.hidden=true; panelTitle.textContent=''; svg.parentElement.hidden=true; return false;}
+  svg.parentElement.hidden=false; svg.hidden=false; legend.hidden=false;
+  panelTitle.textContent=group.title+' · '+group.items.length+' categor'+(group.items.length===1?'ia':'ias');
+  const data=group.items;
+  const NS='http://www.w3.org/2000/svg', n=data.length, cx=230,cy=165,R=117;
+  const el=(tag,attrs={},parent=svg)=>{const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));parent.appendChild(e);return e;};
+  const scaleText=v=>fmt(v,2)+'%';
+  const xy=(i,r)=>{const a=-Math.PI/2+2*Math.PI*i/n;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r];};
+  const points=a=>a.map(p=>p.map(v=>v.toFixed(2)).join(',')).join(' ');
+  for(let k=4;k>=1;k--) el('polygon',{points:points(data.map((_,i)=>xy(i,R*k/4))),fill:k%2?'#f2f5f6':'#f9fbfc',stroke:'#cdd8de','stroke-width':'.8'});
+  for(let i=0;i<n;i++){const [x,y]=xy(i,R); el('line',{x1:cx,y1:cy,x2:x,y2:y,stroke:'#d5dfe4','stroke-width':'.8'});}
+  for(const m of ['car','bike','foot'].filter(m=>plotted.includes(m))){
+    const vals=data.map(d=>d.values[m]), pts=vals.map((v,i)=>v===null?null:xy(i,R*Math.min(1,v/max)));
+    if(pts.every(Boolean)) el('polygon',{points:points(pts),fill:COLORS[m],'fill-opacity':'.10',stroke:COLORS[m],'stroke-width':'2.2','stroke-linejoin':'round','stroke-dasharray':m==='car'?'5 3':'none'});
+    else for(let i=0;i<n;i++){const a=pts[i],b=pts[(i+1)%n]; if(a&&b) el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:COLORS[m],'stroke-width':2.2,'stroke-dasharray':m==='car'?'5 3':'none'});}
+    for(let i=0;i<n;i++){
+      if(!pts[i]) continue;
+      const [x,y]=pts[i];
+      const reached=vals[i]!==null&&Math.abs(vals[i]-100)<=1e-9;
+      const markerColor=reached?RADAR_SUCCESS_COLOR:COLORS[m];
+      const dot=vals[i]>max+1e-9
+        ?el('polygon',{points:points([[x,y-4.5],[x+4.5,y],[x,y+4.5],[x-4.5,y]]),fill:reached?RADAR_SUCCESS_COLOR:'white',stroke:markerColor,'stroke-width':1.8})
+        :el('circle',{cx:x,cy:y,r:2.6,fill:markerColor,stroke:'white','stroke-width':'.6'});
+      el('title',{},dot).textContent=data[i].label+' · '+MODE_NAME[m]+': '+formatIPU(vals[i])+' · '+nearestText(data[i].nearest?.[m])+(reached?' · Alcance máximo dentro do tempo.':'');
+    }
+  }
+  for(let k=1;k<=4;k++){const tick=el('text',{x:cx+5,y:cy-R*k/4+3,class:'radar-tick'}); tick.textContent=scaleText(max*k/4);}
+  for(let i=0;i<n;i++){
+    const d=data[i],[x,y]=xy(i,R+17),labels=radarAxisLabels(d,n);
+    const anchor=x>cx+8?'start':x<cx-8?'end':'middle';
+    const t=el('text',{x,y:y-(labels.length-1)*6+3,'text-anchor':anchor,style:n>10?'font-size:11px':'font-size:12px',class:'radar-axis-label '+(plotted.every(m=>d.values[m]===null)?'radar-axis-missing':''),tabindex:0,role:'img','aria-label':d.label+': '+d.description});
+    labels.forEach((label,j)=>{const span=el('tspan',{x,dy:j?12:0},t); span.textContent=label;});
+    const tip=d.label+'\n'+d.description+'\n'+plotted.map(m=>MODE_NAME[m]+': '+formatIPU(d.values[m])).join(' · ');
+    t.addEventListener('pointerenter',e=>showRadarTooltip(tip,e.clientX,e.clientY));
+    t.addEventListener('pointermove',e=>showRadarTooltip(tip,e.clientX,e.clientY));
+    t.addEventListener('pointerleave',hideRadarTooltip);
+    t.addEventListener('focus',()=>{const r=t.getBoundingClientRect();showRadarTooltip(tip,r.left,r.bottom);});
+    t.addEventListener('blur',hideRadarTooltip);
+    t.addEventListener('click',e=>showRadarTooltip(tip,e.clientX,e.clientY));
+  }
+  for(const m of plotted){const span=document.createElement('span'),i=document.createElement('i'); i.style.background=COLORS[m]; span.append(i,document.createTextNode(MODE_NAME[m])); legend.append(span);}
+  return true;
+}
+/* Mobile: sinaliza na aba que o radar está disponível */
+function updateRadarTabBadge(){
+  const rt=document.querySelector('[data-panel-tab=results]'); if(!rt) return;
+  const available=!$('radarCard').hidden;
+  rt.textContent=(available&&radarMedia.matches&&$('panel').dataset.tab!=='results')?'Radar ●':'Radar';
+}
+function renderRadar(){
+  hideRadarTooltip();
+  const card=$('radarCard'), active=['foot','bike','car'].filter(m=>S.modes[m]);
+  const panelA=$('radarPanelA'), panelB=$('radarPanelB');
+  const chartA=$('radarChartA'), chartB=$('radarChartB');
+  const legendA=$('radarLegendA'), legendB=$('radarLegendB');
+  const titleA=$('radarPanelTitleA'), titleB=$('radarPanelTitleB');
+  card.hidden=!S.analysisActive||originPending||!D;
+  updateRadarTabBadge();
+  if(card.hidden){
+    chartA.replaceChildren(); chartB.replaceChildren();
+    legendA.replaceChildren(); legendB.replaceChildren();
+    $('radarTable').replaceChildren();
+    panelA.hidden=true; panelB.hidden=true;
+    return;
+  }
+  const data=radarData(DESTINATIONS,S.T);
+  const groups=splitRadarGroups(data);
+  const bikeTag=S.bikeScenario==='ciclo-exist'?' · Ciclovias existentes':S.bikeScenario==='ciclo-plan'?' · Ciclovias + planejadas':'';
+  const viaTag=S.includeRoadsPlan?' · +Novas ligações':'';
+  $('radarContext').textContent=S.T+' min'+(bairroLabel?' · '+bairroLabel:'')+bikeTag+viaTag;
+  $('radarTable').replaceChildren();
+  for(const opt of $('radarFocus').options) opt.disabled=opt.value!=='all'&&!active.includes(opt.value);
+  if(radarFocus!=='all'&&!active.includes(radarFocus)) radarFocus='all';
+  $('radarFocus').value=radarFocus;
+  const zoom=RADAR_ZOOM[radarZoomIndex];
+  $('radarZoomLevel').textContent=zoom+'×';
+  $('radarZoomOut').disabled=!active.length||radarZoomIndex===0;
+  $('radarZoomIn').disabled=!active.length||radarZoomIndex===RADAR_ZOOM.length-1;
+  $('radarZoomReset').disabled=!active.length||radarZoomIndex===0;
+  if(!active.length){
+    panelA.hidden=true; panelB.hidden=true;
+    $('radarScaleNote').textContent='';
+    $('radarCaption').textContent='Selecione um modo de transporte para comparar.';
+    return;
+  }
+  const plotted=radarFocus==='all'?active:[radarFocus];
+  const max=100/zoom;
+  const scaleText=v=>fmt(v,2)+'%';
+  const overflow=data.some(d=>plotted.some(m=>d.values[m]!==null&&d.values[m]>max+1e-9));
+  $('radarScaleNote').textContent='Escala: 0,00–'+scaleText(max)+(overflow?' · ◇ valores acima da escala.':'');
+  renderRadarPanel(chartA,legendA,titleA,groups[0],plotted,max);
+  if(groups[1]) renderRadarPanel(chartB,legendB,titleB,groups[1],plotted,max); else {panelB.hidden=true; chartB.replaceChildren(); legendB.replaceChildren();}
+  $('radarCaption').textContent='Passe o mouse ou toque nos nomes das categorias para ver a descrição. As categorias são distribuídas em um ou dois radares conforme a quantidade, priorizando afinidade temática e equilíbrio. 100,00% = pelo menos um destino da categoria dentro do tempo. Fora do limite: 100 × tempo disponível ÷ tempo mínimo.';
+  const table=$('radarTable'), head=table.createTHead().insertRow();
+  for(const h of ['Grupo','Categoria',...active.map(m=>({foot:'A pé',bike:'Bike',car:'Carro'}[m]))]){const th=document.createElement('th'); th.scope='col'; th.textContent=h; head.append(th);}
+  const tbody=table.createTBody();
+  for(const group of groups){
+    const sep=tbody.insertRow(); sep.className='radar-group-row';
+    const sepCell=document.createElement('th'); sepCell.scope='rowgroup'; sepCell.colSpan=2+active.length; sepCell.textContent=group.title; sep.append(sepCell);
+    for(const d of group.items){
+      const row=tbody.insertRow();
+      row.insertCell().textContent=group.title;
+      const th=document.createElement('th'); th.scope='row'; th.textContent=d.label; row.append(th);
+      for(const m of active){
+        const v=d.values[m], cell=row.insertCell(), n=d.nearest?.[m];
+        const primary=document.createElement('strong'); primary.textContent=formatIPU(v);
+        if(v===100) primary.className='ipu-met'; cell.append(primary);
+        const detail=document.createElement('small'); detail.textContent=nearestText(n); cell.append(detail);
+        if(n?.name&&Number.isFinite(n.time)){const name=document.createElement('small'); name.textContent=n.name; cell.append(name);}
+      }
+    }
+  }
+  const foot=table.createTFoot();
+  for(const [label,calc] of [['Categorias atendidas',vals=>vals.filter(v=>v===100).length+'/'+vals.length],['IPU médio',vals=>formatIPU(vals.reduce((a,b)=>a+b,0)/vals.length)]]){
+    const row=foot.insertRow();
+    const th=document.createElement('th'); th.scope='row'; th.colSpan=2; th.textContent=label; row.append(th);
+    for(const m of active){const vals=data.map(d=>d.ipu[m]).filter(v=>v!==null); row.insertCell().textContent=vals.length?calc(vals):'—';}
+  }
+}
+$('radarFocus').addEventListener('change',e=>{radarFocus=e.target.value; radarZoomIndex=0; renderRadar();});
+$('radarZoomIn').addEventListener('click',()=>{radarZoomIndex=Math.min(RADAR_ZOOM.length-1,radarZoomIndex+1); renderRadar();});
+$('radarZoomOut').addEventListener('click',()=>{radarZoomIndex=Math.max(0,radarZoomIndex-1); renderRadar();});
+$('radarZoomReset').addEventListener('click',()=>{radarZoomIndex=0; renderRadar();});
+const radarMedia=window.matchMedia('(max-width:900px)');
+function placeRadar(){const card=$('radarCard'); if(radarMedia.matches){const col=document.querySelector('.results-col'); if(card.parentNode!==col) col.prepend(card);}else{const col=$('workspace'); if(card.parentNode!==col) col.append(card);} updateRadarTabBadge();}
+if(radarMedia.addEventListener) radarMedia.addEventListener('change',placeRadar); else radarMedia.addListener(placeRadar); placeRadar();
+$('radarCollapse').addEventListener('click',()=>{
+  const body=$('radarBody'),btn=$('radarCollapse'); body.hidden=!body.hidden;
+  btn.textContent=body.hidden?'+':'−'; btn.setAttribute('aria-expanded',String(!body.hidden));
+});
+
+function popupHtml(d,result){
+  const cfg=DESTINATIONS.find(c=>c.kind===d.kind);
+  const p=Object.fromEntries(Object.entries(d.props||{}).map(([k,v])=>[Engine.strip(k),v]));
+  const valid=v=>v!==null&&v!==undefined&&typeof v!=='object'&&String(v).trim()&&!/^(null|undefined|nan|none)$/i.test(String(v).trim());
+  const get=(...keys)=>keys.map(k=>p[k]).find(valid);
+  const line=(label,value)=>valid(value)?'<div class="pp-info"><b>'+esc(label)+'</b><span>'+esc(value)+'</span></div>':'';
+  let meta='';
+  if(cfg?.dynamic){
+    meta+=line('Categoria',get('categorias_originais','categoria','category'));
+    meta+=line('Endereço',get('endereco','address','logradouro'));
+    meta+=line('Telefone',get('telefone','phone','phone_number'));
+    const days=[['seg','Segunda-feira'],['ter','Terça-feira'],['qua','Quarta-feira'],['qui','Quinta-feira'],['sex','Sexta-feira'],['sab','Sábado'],['dom','Domingo']];
+    const hours=days.map(([k,label])=>line(label,get('hor_'+k))).join('');
+    if(hours) meta+='<details class="pp-details"><summary>Horários de funcionamento</summary>'+hours+'</details>';
+    let about=p.about; if(typeof about==='string'){try{about=JSON.parse(about);}catch{about=null;}}
+    if(Array.isArray(about)){
+      const sections=about.map(g=>{
+        const options=Array.isArray(g?.options)?g.options.filter(o=>o&&o.enabled===true&&valid(o.name)):[];
+        return options.length?'<div class="pp-about"><b>'+esc(g.name||'Informações')+'</b>'+options.map(o=>'<div>✓ '+esc(o.name)+'</div>').join('')+'</div>':'';
+      }).join('');
+      if(sections) meta+='<details class="pp-details"><summary>Acessibilidade e serviços</summary>'+sections+'</details>';
+    }
+  }else{
+    meta+=line('Endereço',get('endereco','logradouro','address'));
+    meta+=line('Bairro',get('bairro','nome_bairro'));
+    meta+=line('Telefone',get('telefone','fone','phone'));
+    meta+=line('Tipo',get('tipo','categoria','classificacao'));
+  }
+  let rows='';
+  for(const m of ['foot','bike','car']){
+    if(!S.modes[m]||!result[m]) continue;
+    const {time,match}=result[m], v=match?match.time:time;
+    const val=Number.isFinite(v)?fmt(v)+' min':'Sem conexão';
+    rows+='<tr><td>'+MODE_NAME[m]+'</td><td class="'+(match?'in':'out')+'">'+val+(match?' ✓':'')+'</td></tr>';
+  }
+  return '<div class="pp pp-modern"><strong>'+esc(d.name)+'</strong>'+(cfg?'<span class="pp-tag">'+esc(cfg.label)+'</span>':'')+(meta?'<div class="meta">'+meta+'</div>':'')+'<div class="pp-section">Tempo de deslocamento</div><table>'+rows+'</table><div class="foot">✓ Dentro da área e do tempo selecionado ('+S.T+' min).</div></div>';
+}
+function renderDestList(cfg){
+  if(cfg.listEl.hidden) return;
+  const previousScroll=cfg.listEl.scrollTop; cfg.listEl.replaceChildren();
+  if(!cfg.rows.length){const msg=document.createElement('p'); msg.className='dest-empty'; msg.textContent=cfg.emptyText; cfg.listEl.append(msg); return;}
+  const frag=document.createDocumentFragment();
+  for(const row of cfg.rows){
+    const btn=document.createElement('button'); btn.type='button'; btn.className='dest-item';
+    const title=document.createElement('span'); title.className='dest-item-name'; title.textContent=row.d.name;
+    const sub=document.createElement('span'); sub.className='dest-item-time'; sub.textContent=row.eligible.map(m=>MODE_NAME[m]+' '+fmt(row.result[m].match.time)+' min').join(' · ');
+    btn.append(title,sub); btn.addEventListener('click',()=>focusDestination(cfg,row.d)); frag.append(btn);
+  }
+  cfg.listEl.append(frag); cfg.listEl.scrollTop=previousScroll;
+}
+function focusDestination(cfg,d){
+  stopAnim(); if(!S.analysisActive||originPending) return;
+  if(!cfg.visible){cfg.visible=true; cfg.checkbox.checked=true; updateDests();}
+  const row=cfg.rows.find(r=>r.d===d); if(!row||!row.marker) return;
+  setDestDrawer(false); map.setView(row.marker.getLatLng(),Math.max(map.getZoom(),17),{animate:false}); row.marker.openPopup();
+}
+function updateDests(){
+  const active=['foot','bike','car'].filter(m=>S.modes[m]);
+  for(const cfg of DESTINATIONS){
+    cfg.layer.clearLayers(); cfg.rows=[]; cfg.radar=null;
+    if(!S.analysisActive||originPending||!D) cfg.emptyText='Aguardando análise.';
+    else if(!S[cfg.key]) cfg.emptyText='Camada não carregada.';
+    else if(!active.length) cfg.emptyText='Selecione um modo de transporte.';
+    else{
+      const list=dests.filter(d=>d.kind===cfg.kind), reach={foot:0,bike:0,car:0};
+      const nearest=Object.fromEntries(['foot','bike','car'].map(m=>[m,{time:list.length?Infinity:null,distance:Infinity,name:null}]));
+      for(const d of list){
+        const result=destinationResults(d);
+        for(const m of active){if(nearest[m].time!==null&&result[m].time<nearest[m].time) nearest[m]={time:result[m].time,distance:result[m].distance,name:d.name};}
+        const eligible=active.filter(m=>result[m].match);
+        if(!eligible.length) continue;
+        for(const m of eligible) reach[m]++;
+        const best=eligible.reduce((a,b)=>result[a].match.time<=result[b].match.time?a:b), match=result[best].match;
+        const row={d,result,eligible,match,marker:null}; cfg.rows.push(row);
+        if(cfg.visible) row.marker=L.circleMarker(match.point,{renderer:rDest,pane:'dest',radius:3,weight:.6,color:cfg.color,opacity:.48,fillColor:cfg.color,fillOpacity:.32,bubblingMouseEvents:false}).bindPopup(()=>popupHtml(d,result),{maxWidth:300}).addTo(cfg.layer);
+        if(row.marker){row.marker.on('mouseover',()=>row.marker.setStyle({fillOpacity:.85,opacity:.95,weight:1.2}));row.marker.on('mouseout',()=>row.marker.setStyle({fillOpacity:.32,opacity:.48,weight:.6}));}
+      }
+      cfg.rows.sort((a,b)=>a.d.name.localeCompare(b.d.name,'pt-BR')||a.match.time-b.match.time);
+      cfg.radar={total:list.length,reach,nearest};
+      cfg.countEl.textContent=fmtInt(cfg.rows.length);
+      cfg.emptyText='Nenhum destino alcançável nesta análise.';
+      cfg.summary.innerHTML='<strong>'+fmtInt(cfg.rows.length)+' de '+fmtInt(list.length)+' alcançáveis</strong><div class="compact-kpis">'+active.map(m=>'<span><i style="background:'+COLORS[m]+'"></i>'+MODE_NAME[m]+' <b>'+fmtInt(reach[m])+'</b></span>').join('')+'</div>';
+      renderDestList(cfg); continue;
+    }
+    cfg.countEl.textContent='—'; cfg.summary.textContent=cfg.emptyText; renderDestList(cfg);
+  }
+  renderRadar();
+}
+
+/* ---------- origem e cálculo ---------- */
+function showOriginWarn(html){ const w=$('originWarn'); if(!html){w.style.display='none';w.innerHTML='';return;} w.innerHTML=html; w.style.display='block'; }
+function setOrigin(lat,lon,pan,label,autoAnalyze=true){
+  if(!ready) return;
+  stopAnim(); anim.resume=null;
+  if(autoAnalyze){S.analysisActive=true; $('v-anim').disabled=false; $('clearAnalysis').disabled=false; $('analysisHint').textContent='Calculando a acessibilidade…';}
+  S.origin={lat,lon};
+  const version=++originVersion; originPending=true; D=null; analysisAreas={}; isoLayer.clearLayers(); cicloLayer.clearLayers(); roadsPlanLayer.clearLayers(); updateDests();
+  updateBairro(lat,lon);
+  $('calc').style.display='block';
+  setTimeout(()=>{
+    if(version!==originVersion) return;
+    const [x,y]=Engine.project(G,lon,lat);
+    const nf=Engine.nearest(ixF,x,y,22), nfp=Engine.nearest(ixFP,x,y,22);
+    const nc=Engine.nearest(ixC,x,y,22), ncp=Engine.nearest(ixCP,x,y,22);
+    const nce=ixCE?Engine.nearest(ixCE,x,y,22):null, ncp_c=ixCP_c?Engine.nearest(ixCP_c,x,y,22):null;
+    D={
+      foot:Engine.dijkstra(G,G.adjFoot,nf&&nf.d<=3000?nf.node:-1,nf?nf.d:0),
+      footPlan:Engine.dijkstra(G,G.adjFootPlan,nfp&&nfp.d<=3000?nfp.node:-1,nfp?nfp.d:0),
+      car:Engine.dijkstra(G,G.adjCar,nc&&nc.d<=3000?nc.node:-1,nc?nc.d:0),
+      carPlan:Engine.dijkstra(G,G.adjCarPlan,ncp&&ncp.d<=3000?ncp.node:-1,ncp?ncp.d:0),
+      cicloExist:GC?Engine.dijkstra(GC,GC.adjFoot,nce&&nce.d<=3000?nce.node:-1,nce?nce.d:0):null,
+      cicloPlan:GC?Engine.dijkstra(GC,GC.adjFootPlan,ncp_c&&ncp_c.d<=3000?ncp_c.node:-1,ncp_c?ncp_c.d:0):null,
+      offF:nf?nf.d:Infinity, offC:nc?nc.d:Infinity
+    };
+    const far=Math.max(D.offF||0,D.offC||0);
+    if(far>3000) showOriginWarn('Posição fora da cobertura da malha viária de Itajaí ('+fmt(far/1000,2)+' km).');
+    else if(far>300) showOriginWarn('Rede viária mais próxima a '+fmt(far,2)+' m (trecho em linha reta incluído).');
+    else showOriginWarn('');
+    if(originMarker) originMarker.setLatLng([lat,lon]);
+    else originMarker=L.marker([lat,lon],{icon:L.divIcon({className:'',html:'<div class="origin-pin"></div>',iconSize:[14,14],iconAnchor:[7,7]}),interactive:false,keyboard:false}).addTo(map);
+    if(pan) map.panTo([lat,lon]);
+    originPending=false; update(); $('calc').style.display='none';
+    if(S.analysisActive) $('analysisHint').textContent='Análise ativa · atualização automática.';
+  },20);
+}
+/* Fechar um popup clicando no mapa não deve disparar uma nova análise */
+let popupOpen=false;
+map.on('popupopen',()=>{popupOpen=true;});
+map.on('popupclose',()=>setTimeout(()=>{popupOpen=false;},0));
+map.on('click',e=>{ if(popupOpen) return; setOrigin(e.latlng.lat,e.latlng.lng,false,'Origem escolhida no mapa'); });
+
+function setGpsLoading(on){ $('btnGps').classList.toggle('loading',on); $('btnGps').disabled=on; }
+function requestGps(){
+  if(!ready) return;
+  if(!navigator.geolocation){ showOriginWarn('Geolocalização não suportada.'); return; }
+  setGpsLoading(true);
+  navigator.geolocation.getCurrentPosition(
+    pos=>{ setGpsLoading(false); map.setView([pos.coords.latitude,pos.coords.longitude],15); setOrigin(pos.coords.latitude,pos.coords.longitude,false,'GPS'); },
+    ()=>{ setGpsLoading(false); showOriginWarn('Não foi possível obter sua localização pelo GPS.'); },
+    {enableHighAccuracy:true,timeout:10000,maximumAge:30000}
+  );
+}
+$('btnGps').addEventListener('click',requestGps);
+
+
+/* ---------- desenho e comparativos ---------- */
+function rangeM(mode){ return S.T*60*S.speeds[mode]/3.6; }
+function segsToLines(g,sg){
+  const lines=[];
+  for(let i=0;i<sg.length;i+=4) lines.push([Engine.unproject(g,sg[i],sg[i+1]),Engine.unproject(g,sg[i+2],sg[i+3])]);
+  return lines;
+}
+function update(){
+  if(!ready||originPending||!D) return;
+  isoLayer.clearLayers(); cicloLayer.clearLayers(); roadsPlanLayer.clearLayers(); analysisAreas={};
+  $('cardTime').textContent=S.T+' minutos';
+  const showCicloLegend=S.analysisActive&&S.modes.bike&&(S.bikeScenario==='ciclo-exist'||S.bikeScenario==='ciclo-plan');
+  const showViaPlanLegend=S.analysisActive&&S.includeRoadsPlan&&roadsPlanFiltered.length>0;
+  $('cicloLegend').hidden=!showCicloLegend;
+  $('roadsPlanLegend').hidden=!showViaPlanLegend;
+
+  if(!S.analysisActive){
+    for(const m of ['foot','bike','car']) $('v-'+m).textContent='—';
+    $('cicloCompare').hidden=true; $('roadsPlanCompare').hidden=true;
+    updateDests(); return;
+  }
+
+  let drawnViaPlan=false;
+  for(const m of ['car','bike','foot']){
+    const val=$('v-'+m);
+    if(!S.modes[m]){ val.textContent='—'; continue; }
+    const R=rangeM(m);
+    const useCiclo=(m==='bike'&&(S.bikeScenario==='ciclo-exist'||S.bikeScenario==='ciclo-plan')&&GC);
+    const g=useCiclo?GC:G;
+    const includePlan=useCiclo?(S.bikeScenario==='ciclo-plan'):S.includeRoadsPlan;
+    const distArr=getModeDistArray(m);
+    const cov=Engine.coverage(g,distArr,R,m==='car'?'car':'foot',includePlan);
+    val.textContent=fmt(cov.length/1000)+' km'+(useCiclo?' (ciclo)':' de rede');
+    if(!cov.allSegs.length) continue;
+    const rings=Engine.isoRings(g,cov.allSegs);
+    analysisAreas[m]=areaFromRings(rings);
+
+    if(S.view==='mancha'){
+      if(rings.length) isoLayer.addLayer(L.polygon(rings,{renderer:rIso,pane:'iso',interactive:false,fillRule:'evenodd',color:COLORS[m],weight:1.5,dashArray:m==='car'?'3 5':null,lineCap:'round',fillColor:COLORS[m],fillOpacity:m==='car'?.08:.11}));
+    }else{
+      isoLayer.addLayer(L.polyline(segsToLines(g,cov.allSegs),{renderer:rIso,pane:'iso',interactive:false,color:COLORS[m],weight:m==='car'?2:2.6,opacity:m==='car'?.7:.9,lineCap:'round'}));
+    }
+
+    if(useCiclo){
+      if(cov.segs.length) cicloLayer.addLayer(L.polyline(segsToLines(GC,cov.segs),{renderer:rCiclo,pane:'ciclo',interactive:false,color:'#059669',weight:3.2,opacity:.95,lineCap:'round'}));
+      if(cov.segsPlan.length) cicloLayer.addLayer(L.polyline(segsToLines(GC,cov.segsPlan),{renderer:rCiclo,pane:'ciclo',interactive:false,color:'#9333EA',weight:3.2,opacity:.95,dashArray:'6 6',lineCap:'round'}));
+    }else if(includePlan&&cov.segsPlan.length&&!drawnViaPlan){
+      drawnViaPlan=true;
+      roadsPlanLayer.addLayer(L.polyline(segsToLines(G,cov.segsPlan),{renderer:rCiclo,pane:'ciclo',interactive:false,color:'#EA580C',weight:3.4,opacity:.95,dashArray:'7 5',lineCap:'round'}));
+    }
+  }
+
+  /* Comparativo ciclovias */
+  const cBox=$('cicloCompare');
+  if(showCicloLegend&&GC){
+    const R=rangeM('bike');
+    const covE=Engine.coverage(GC,D.cicloExist,R,'foot',false);
+    const covP=Engine.coverage(GC,D.cicloPlan,R,'foot',true);
+    const kmE=covE.length/1000, kmP=covP.length/1000, dKm=kmP-kmE;
+    const pct=kmE>0?(dKm/kmE)*100:(kmP>0?100:0);
+    const areaE=areaFromRings(Engine.isoRings(GC,covE.allSegs));
+    const areaP=areaFromRings(Engine.isoRings(GC,covP.allSegs));
+    const dstE=countReachableDests(D.cicloExist,'nce','oce',S.speeds.bike,areaE);
+    const dstP=countReachableDests(D.cicloPlan,'ncp_c','ocp_c',S.speeds.bike,areaP);
+    const dDst=dstP-dstE;
+    cBox.hidden=false;
+    cBox.innerHTML='<div class="c-title">Impacto das ciclovias planejadas</div>'+
+      '<div class="c-row"><span class="c-lbl">Alcance existente</span><span class="c-val">'+fmt(kmE)+' km</span></div>'+
+      '<div class="c-row"><span class="c-lbl">Com planejadas</span><span class="c-val">'+fmt(kmP)+' km <span class="c-gain">(+'+fmt(dKm)+' km · +'+fmt(pct)+'%)</span></span></div>'+
+      '<div class="c-row"><span class="c-lbl">Destinos alcançáveis</span><span class="c-val">'+fmtInt(dstE)+' → '+fmtInt(dstP)+' <span class="c-gain">(+'+fmtInt(dDst)+')</span></span></div>';
+  }else cBox.hidden=true;
+
+  /* Comparativo sistema viário planejado (Nova Ligação) */
+  const rBox=$('roadsPlanCompare');
+  if(showViaPlanLegend){
+    const mRef=S.modes.car?'car':(S.modes.foot?'foot':(S.modes.bike?'bike':null));
+    if(mRef){
+      const R=rangeM(mRef), isCar=mRef==='car';
+      const dA=isCar?D.car:D.foot, dB=isCar?D.carPlan:D.footPlan;
+      const covA=Engine.coverage(G,dA,R,isCar?'car':'foot',false);
+      const covB=Engine.coverage(G,dB,R,isCar?'car':'foot',true);
+      const kmA=covA.length/1000, kmB=covB.length/1000, dKm=kmB-kmA;
+      const pct=kmA>0?(dKm/kmA)*100:(kmB>0?100:0);
+      const areaA=areaFromRings(Engine.isoRings(G,covA.allSegs));
+      const areaB=areaFromRings(Engine.isoRings(G,covB.allSegs));
+      const dstA=countReachableDests(dA,isCar?'nc':'nf',isCar?'oc':'of',S.speeds[mRef],areaA);
+      const dstB=countReachableDests(dB,isCar?'ncp':'nfp',isCar?'ocp':'ofp',S.speeds[mRef],areaB);
+      const dDst=dstB-dstA;
+      rBox.hidden=false;
+      rBox.innerHTML='<div class="c-title">Impacto das novas ligações ('+MODE_NAME[mRef]+')</div>'+
+        '<div class="c-row"><span class="c-lbl">Malha atual</span><span class="c-val">'+fmt(kmA)+' km</span></div>'+
+        '<div class="c-row"><span class="c-lbl">Com novas ligações</span><span class="c-val">'+fmt(kmB)+' km <span class="c-gain">(+'+fmt(dKm)+' km · +'+fmt(pct)+'%)</span></span></div>'+
+        '<div class="c-row"><span class="c-lbl">Destinos alcançáveis</span><span class="c-val">'+fmtInt(dstA)+' → '+fmtInt(dstB)+' <span class="c-gain">(+'+fmtInt(dDst)+')</span></span></div>';
+    }else rBox.hidden=true;
+  }else rBox.hidden=true;
+
+  updateDests();
+}
+let raf=0; const schedule=()=>{ if(raf) return; raf=requestAnimationFrame(()=>{raf=0; update();}); };
+
+/* ---------- controles ---------- */
+function refreshLabels(){
+  $('timeOut').textContent=S.T+' min';
+  $('s-foot').textContent=fmt(S.speeds.foot)+' km/h';
+  $('s-bike').textContent=fmt(S.speeds.bike)+' km/h';
+  $('s-car').textContent=fmt(S.speeds.car)+' km/h';
+  $('l-foot').textContent='A pé: '+fmt(S.speeds.foot)+' km/h';
+  $('l-bike').textContent='Bicicleta: '+fmt(S.speeds.bike)+' km/h';
+  $('l-car').textContent='Automóvel: '+fmt(S.speeds.car)+' km/h';
+}
+/* Rótulo atualiza na hora; o cálculo pesado espera o usuário parar de arrastar */
+let sliderTimer=0;
+const scheduleDebounced=()=>{ clearTimeout(sliderTimer); sliderTimer=setTimeout(schedule,80); };
+$('time').addEventListener('input',e=>{ stopAnim(); S.T=+e.target.value; refreshLabels(); scheduleDebounced(); });
+for(const m of ['foot','bike','car']){
+  $('m-'+m).addEventListener('change',e=>{ S.modes[m]=e.target.checked; $('row-'+m).classList.toggle('off',!e.target.checked); schedule(); });
+  $('sp-'+m).addEventListener('input',e=>{ S.speeds[m]=+e.target.value; refreshLabels(); scheduleDebounced(); });
+}
+$('bikeScenario').addEventListener('change',e=>{ S.bikeScenario=e.target.value; schedule(); });
+$('incRoadsPlan').addEventListener('change',e=>{ S.includeRoadsPlan=e.target.checked; schedule(); });
+
+$('clearAnalysis').addEventListener('click',()=>{
+  stopAnim(); S.analysisActive=false;
+  for(const cfg of DESTINATIONS){cfg.toggle.setAttribute('aria-expanded','false'); cfg.summary.hidden=true; cfg.listEl.hidden=true;}
+  $('bairroName').hidden=true; $('v-anim').disabled=true; analysisAreas={}; isoLayer.clearLayers(); cicloLayer.clearLayers(); roadsPlanLayer.clearLayers();
+  $('cicloLegend').hidden=true; $('roadsPlanLegend').hidden=true; $('cicloCompare').hidden=true; $('roadsPlanCompare').hidden=true;
+  $('clearAnalysis').disabled=true; $('analysisHint').textContent='Clique no mapa ou use o GPS para analisar.';
+  for(const m of ['foot','bike','car']) $('v-'+m).textContent='—';
+  updateDests();
+});
+function setView(v){ S.view=v; $('v-mancha').classList.toggle('active',v==='mancha'); $('v-ruas').classList.toggle('active',v==='ruas'); schedule(); }
+$('v-mancha').addEventListener('click',()=>setView('mancha'));
+$('v-ruas').addEventListener('click',()=>setView('ruas'));
+
+const anim={running:false,resume:null};
+function stopAnim(){ if(!anim.running) return; anim.running=false; anim.resume=S.T; $('v-anim').classList.remove('playing'); $('v-anim').textContent='Animar'; }
+async function startAnim(){
+  if(anim.running){ stopAnim(); return; }
+  if(!ready||originPending||!D||!S.analysisActive) return;
+  anim.running=true; $('v-anim').classList.add('playing'); $('v-anim').textContent='Pausar';
+  let t=(anim.resume!==null&&S.T===anim.resume&&S.T<30)?S.T:5;
+  while(anim.running&&t<=30){ S.T=t; $('time').value=t; refreshLabels(); update(); await sleep(750); if(!anim.running) return; t++; }
+  if(anim.running){ anim.running=false; anim.resume=null; $('v-anim').classList.remove('playing'); $('v-anim').textContent='Animar'; }
+}
+$('v-anim').addEventListener('click',startAnim); $('v-anim').disabled=true;
+
+for(const b of document.querySelectorAll('[data-panel-tab]')) b.addEventListener('click',()=>{
+  $('panel').dataset.tab=b.dataset.panelTab;
+  for(const x of document.querySelectorAll('[data-panel-tab]')) x.setAttribute('aria-selected',String(x===b));
+  updateRadarTabBadge();
+});
+if(typeof ResizeObserver!=='undefined') new ResizeObserver(()=>map.invalidateSize({pan:false})).observe($('map'));
+
+/* Modal com retorno de foco */
+let lastFocus=null;
+function openModal(){ lastFocus=document.activeElement; $('modal').style.display='flex'; $('closeModal').focus({preventScroll:true}); }
+function closeModal(){ if($('modal').style.display==='none'||!$('modal').style.display) return; $('modal').style.display='none'; if(lastFocus&&lastFocus.focus) lastFocus.focus({preventScroll:true}); }
+$('openModal').addEventListener('click',openModal);
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.pane').forEach(pn=>pn.classList.toggle('active',pn.id===b.dataset.tab));
+}));
+$('closeModal').addEventListener('click',closeModal);
+$('modal').addEventListener('click',e=>{ if(e.target===$('modal')) closeModal(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+
+document.querySelectorAll('input').forEach(i=>i.setAttribute('autocomplete','off'));
+$('time').value=S.T; $('sp-foot').value=4.8; $('sp-bike').value=14.5; $('sp-car').value=40;
+for(const m of ['foot','bike','car']) $('m-'+m).checked=true;
+refreshLabels();
+$('cardTime').textContent=S.T+' minutos';
+setTimeout(()=>map.invalidateSize(),50);
+loadAll();
+})();
+</script>
+</body>
+</html>
